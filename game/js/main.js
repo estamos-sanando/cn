@@ -294,6 +294,9 @@ class BirthdayTimeGame {
 
     this._passwordBusy = false;
     this.audio.playSfx("unlock");
+    // Safari/iOS exige que el primer play ocurra dentro del gesto del usuario.
+    // Se desbloquea en silencio acá y el play real (1,5 s después) queda habilitado.
+    this.messageAudio.unlock().catch(() => false);
     this.ui.showPasswordSuccess(GAME_CONFIG.secretMessage.waitingText);
     this._schedule(1500, () => {
       this.ui.closePasswordModal();

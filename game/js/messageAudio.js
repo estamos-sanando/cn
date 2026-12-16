@@ -25,6 +25,9 @@ export class MessageAudio {
     this.playing = false;
     this._hasEnded = false;
     this._starting = false;
+    this._unlocking = false;
+    this._unlocked = false;
+    this._playRequested = false;
     this._lastError = null;
     this._needsGesture = false;
     this._endedNotified = false;
@@ -33,6 +36,7 @@ export class MessageAudio {
     this._onTimeUpdate = () => this._notifyProgress();
     this._onLoadedMetadata = () => this._notifyDuration();
     this._onPlay = () => {
+      if (this._unlocking) return;
       if (this.playing) return;
       this.playing = true;
       this._needsGesture = false;
@@ -57,6 +61,7 @@ export class MessageAudio {
       }
     };
     this._onError = () => {
+      if (this._unlocking) return;
       this.playing = false;
       this._lastError = "playback_error";
       if (this.cb.onError) {
@@ -91,6 +96,9 @@ export class MessageAudio {
       this._preparePromise = null;
       this._probeResults = [];
       this._bound = false;
+      this._unlocked = false;
+      this._unlocking = false;
+      this._playRequested = false;
     }
     if (this.prepared) return this.available;
     if (this._preparePromise) return this._preparePromise;
@@ -217,6 +225,7 @@ export class MessageAudio {
   }
 
   _notifyProgress() {
+    if (this._unlocking) return;
     if (!this.cb.onProgress) return;
     const duration = this.getDuration();
     const current = Number(this.element?.currentTime || 0);
@@ -224,6 +233,44 @@ export class MessageAudio {
       currentTime: Number.isFinite(current) ? current : 0,
       duration: Number.isFinite(duration) ? duration : 0,
     });
+  }
+
+  /**
+   * Desbloquea el elemento dentro de un gesto del usuario (Safari/iOS).
+   * Reproduce en silencio y pausa; luego el `play()` diferido sí está permitido.
+   */
+  async unlock() {
+    if (this._unlocked || !this.element) return false;
+    const audio = this.element;
+    this._unlocking = true;
+    audio.muted = false;
+    audio.volume = 0;
+    try {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        await playPromise;
+      }
+      if (!this._playRequested) {
+        audio.pause();
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // Sin metadata todavía: el play real reinicia igual.
+        }
+      }
+      this._unlocked = true;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      if (!this._playRequested) {
+        this.playing = false;
+        this._hasEnded = false;
+        this._endedNotified = false;
+      }
+      audio.volume = clamp(Number(this.config.audioVolume ?? 1), 0, 1);
+      this._unlocking = false;
+    }
   }
 
   async play() {
@@ -265,6 +312,7 @@ export class MessageAudio {
     }
 
     try {
+      this._playRequested = true;
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.then === "function") {
         await playPromise;
@@ -273,6 +321,7 @@ export class MessageAudio {
       this._needsGesture = false;
       return { ok: true, source: this.source };
     } catch (error) {
+      this._playRequested = false;
       const reason = error?.name || "play_failed";
       this._lastError = reason;
       if (reason === "NotAllowedError") {
@@ -297,6 +346,7 @@ export class MessageAudio {
       }
     }
     this.playing = false;
+    this._playRequested = false;
     if (resetEnded) {
       this._hasEnded = false;
       this._endedNotified = false;
