@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Un cumpleaños fuera del tiempo</title>
+  <meta name="description" content="Una aventura interactiva 3D retrofuturista de cumpleaños construida con Blender y Three.js." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230E162B' stroke='%23E5B44B' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%231FE0C8' stroke-width='4'/%3E%3Cpath d='M32 18v15l10 6' stroke='%23F26A2E' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Lienzo 3D Three.js -->
+  <canvas id="game-canvas" aria-label="Escenario 3D interactivo Un cumpleaños fuera del tiempo"></canvas>
+
+  <!-- Pantalla de Carga Progresiva -->
+  <div id="loading-overlay" class="overlay-full" role="status" aria-live="polite">
+    <div class="card-craft">
+      <span class="eyebrow-tag">Calibrando flujo temporal · 1986</span>
+      <h1 class="game-title">UN CUMPLEAÑOS FUERA DEL TIEMPO</h1>
+      <div class="progress-track">
+        <div id="loading-bar-fill" class="progress-fill"></div>
+      </div>
+      <p id="loading-status-text" class="game-subtitle">Iniciando coordenadas...</p>
+    </div>
+  </div>
+
+  <!-- Barra Superior HUD (Escena actual + Control de Sonido) -->
+  <header id="top-hud-bar" class="hidden">
+    <div id="scene-step-badge" class="hud-pill">Bienvenida</div>
+    <button id="btn-sound-toggle" type="button" class="hud-pill" aria-pressed="true">
+      🔊 Sonido: ON
+    </button>
+  </header>
+
+  <!-- Pantalla de Inicio -->
+  <section id="start-screen" class="hidden" aria-labelledby="welcome-heading">
+    <div class="card-craft">
+      <span class="eyebrow-tag">Experiencia 3D Interactiva</span>
+      <h1 id="welcome-heading" class="game-title">UN CUMPLEAÑOS FUERA DEL TIEMPO</h1>
+      <p class="game-subtitle">
+        Una pequeña odisea temporal para <span id="start-hero-name" class="hero-chip">Nacho</span>.
+      </p>
+
+      <div>
+        <button id="btn-start-game" type="button" class="btn-retro">
+          COMENZAR AVENTURA
+        </button>
+      </div>
+
+      <div>
+        <button id="btn-toggle-customize" type="button" class="customize-toggle" aria-expanded="false">
+          ✎ Personalizar nombre y dedicatoria
+        </button>
+      </div>
+
+      <div id="customize-panel" class="customize-box hidden">
+        <label for="custom-name-input">Nombre del protagonista</label>
+        <input id="custom-name-input" type="text" maxlength="40" autocomplete="off" />
+        <label for="custom-dedication-input">Dedicatoria final</label>
+        <textarea id="custom-dedication-input" rows="2" maxlength="220"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Indicador Táctil / Clic sobre Objeto 3D Interactivo -->
+  <button id="interactive-hotspot" type="button" class="hidden" aria-label="Interactuar con objeto">
+    <span class="hotspot-dot"></span>
+    <span id="hotspot-label">INTERACTUAR</span>
+  </button>
+
+  <!-- Panel de Diálogos y Botón de Escena -->
+  <section id="dialogue-panel" class="hidden" aria-live="polite">
+    <div id="dialogue-speaker" class="speaker-badge">Narrador</div>
+    <p id="dialogue-text" class="dialogue-copy"></p>
+    <div>
+      <span id="interaction-hint" class="hint-banner hidden"></span>
+    </div>
+    <button id="btn-primary-action" type="button" class="btn-retro hidden">
+      INICIAR VIAJE
+    </button>
+  </section>
+
+  <!-- Transición Dimensional -->
+  <div id="warp-transition" class="hidden" aria-hidden="true"></div>
+
+  <!-- Pantalla Final de Celebración y Reinicio -->
+  <section id="final-screen" class="hidden" aria-labelledby="final-protagonist-name">
+    <div class="card-craft">
+      <span class="eyebrow-tag">Regreso completado · Celebración</span>
+      <h2 id="final-protagonist-name" class="game-title">¡Feliz cumpleaños!</h2>
+      <blockquote id="final-dedication-text" class="dedication-quote"></blockquote>
+      <button id="btn-restart-game" type="button" class="btn-retro">
+        ↻ REINICIAR AVENTURA
+      </button>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

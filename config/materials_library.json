@@ -1,0 +1,168 @@
+{
+  "Mat_NightBlue_Wall": {
+    "hex": "#101933",
+    "metallic": 0.08,
+    "roughness": 0.72,
+    "coat": 0.1,
+    "role": "Paredes y arquitectura azul noche cinematográfica"
+  },
+  "Mat_DeepNavy_Metal": {
+    "hex": "#1C2D54",
+    "metallic": 0.78,
+    "roughness": 0.36,
+    "role": "Chasis metálico azul profundo estilo años 80"
+  },
+  "Mat_WarmWood_Dark": {
+    "hex": "#5C351D",
+    "metallic": 0.0,
+    "roughness": 0.58,
+    "coat": 0.18,
+    "wood_grain": true,
+    "role": "Madera noble oscura barnizada (máquina, estantes, pisos)"
+  },
+  "Mat_WarmWood_Light": {
+    "hex": "#9C6239",
+    "metallic": 0.0,
+    "roughness": 0.52,
+    "coat": 0.15,
+    "wood_grain": true,
+    "role": "Madera cálida clara (mesa de taller, marcos, cajas)"
+  },
+  "Mat_AntiqueGold_Brass": {
+    "hex": "#E6B44A",
+    "metallic": 0.92,
+    "roughness": 0.27,
+    "role": "Latón y dorado artesanal (engranajes, aros, astrolabio, relojes)"
+  },
+  "Mat_Copper_Aged": {
+    "hex": "#C96A3B",
+    "metallic": 0.88,
+    "roughness": 0.33,
+    "role": "Cobre cálido envejecido (bobinas, tuberías, herrajes)"
+  },
+  "Mat_Silver_Steel": {
+    "hex": "#C8D2E0",
+    "metallic": 0.9,
+    "roughness": 0.25,
+    "role": "Acero pulido (herramientas, agujas, interruptores)"
+  },
+  "Mat_RetroOrange_Paint": {
+    "hex": "#F26A2E",
+    "metallic": 0.12,
+    "roughness": 0.38,
+    "coat": 0.25,
+    "role": "Esmalte naranja retro 80s (chaqueta protagonista, botón maestro, paneles)"
+  },
+  "Mat_Amber_Warm": {
+    "hex": "#FF9F43",
+    "metallic": 0.05,
+    "roughness": 0.42,
+    "role": "Detalles ámbar cálido, globos y decoración"
+  },
+  "Mat_Turquoise_Glow": {
+    "hex": "#1FE0C8",
+    "metallic": 0.1,
+    "roughness": 0.2,
+    "emission_hex": "#28F5DC",
+    "emission_strength": 4.2,
+    "role": "Energía temporal turquesa (bobinas, cristales, hongos, indicadores)"
+  },
+  "Mat_Violet_Portal": {
+    "hex": "#7A3EF0",
+    "metallic": 0.1,
+    "roughness": 0.22,
+    "emission_hex": "#A85EFF",
+    "emission_strength": 4.5,
+    "role": "Vórtice dimensional violeta y magia del Guardián"
+  },
+  "Mat_Gold_Glow": {
+    "hex": "#FFD46B",
+    "metallic": 0.05,
+    "roughness": 0.2,
+    "emission_hex": "#FFCC52",
+    "emission_strength": 4.8,
+    "role": "Llamas de velas, filamentos cálidos, ojos místicos y faros"
+  },
+  "Mat_Orange_Glow": {
+    "hex": "#FF6E2E",
+    "metallic": 0.05,
+    "roughness": 0.25,
+    "emission_hex": "#FF7B38",
+    "emission_strength": 3.6,
+    "role": "Indicadores retro encendidos y esporas cálidas"
+  },
+  "Mat_Glass_Tinted": {
+    "hex": "#AEEFFF",
+    "metallic": 0.0,
+    "roughness": 0.08,
+    "alpha": 0.38,
+    "transmission": 0.75,
+    "role": "Vidrio translúcido para frascos, diales de reloj y bulbos"
+  },
+  "Mat_Skin_Warm": {
+    "hex": "#F0B690",
+    "metallic": 0.0,
+    "roughness": 0.62,
+    "subsurface": 0.15,
+    "role": "Piel estilizada cálida (protagonista e inventor)"
+  },
+  "Mat_Alien_TealSkin": {
+    "hex": "#2BC4B2",
+    "metallic": 0.05,
+    "roughness": 0.46,
+    "subsurface": 0.2,
+    "role": "Piel turquesa suave del Visitante del Futuro"
+  },
+  "Mat_Hair_Chestnut": {
+    "hex": "#3D2316",
+    "metallic": 0.04,
+    "roughness": 0.56,
+    "role": "Cabello castaño oscuro estilizado y cejas"
+  },
+  "Mat_Hair_Silver": {
+    "hex": "#DCE3F0",
+    "metallic": 0.1,
+    "roughness": 0.48,
+    "role": "Cabello y bigote plateado del Inventor Imposible"
+  },
+  "Mat_Fabric_Navy": {
+    "hex": "#1F305E",
+    "metallic": 0.0,
+    "roughness": 0.82,
+    "sheen": 0.35,
+    "role": "Tejido azul noche (pantalones, mangas, alfombra)"
+  },
+  "Mat_Fabric_Purple": {
+    "hex": "#4B2682",
+    "metallic": 0.08,
+    "roughness": 0.74,
+    "sheen": 0.45,
+    "role": "Manto astral violeta profundo y abrigo artesanal"
+  },
+  "Mat_Cream_Frosting": {
+    "hex": "#FFF1D9",
+    "metallic": 0.0,
+    "roughness": 0.44,
+    "coat": 0.12,
+    "role": "Glaseado de torta, esfera de relojes, camisetas y ojos"
+  },
+  "Mat_Eye_Dark": {
+    "hex": "#0B0F1C",
+    "metallic": 0.05,
+    "roughness": 0.12,
+    "coat": 0.6,
+    "role": "Pupilas brillantes con reflejo vivo"
+  },
+  "Mat_Stone_Dimension": {
+    "hex": "#281D4A",
+    "metallic": 0.06,
+    "roughness": 0.78,
+    "role": "Roca y terreno sobrenatural de la dimensión desconocida"
+  },
+  "Mat_Flora_Teal": {
+    "hex": "#167A78",
+    "metallic": 0.04,
+    "roughness": 0.54,
+    "role": "Tallos y vegetación fantástica"
+  }
+}

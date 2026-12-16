@@ -1,0 +1,77 @@
+{
+  "project": {
+    "title": "UN CUMPLEAÑOS FUERA DEL TIEMPO",
+    "slug": "un-cumpleanos-fuera-del-tiempo",
+    "version": "1.0.0",
+    "target_duration_seconds": [60, 120],
+    "scene_count": 4,
+    "language": "es"
+  },
+  "customizable": {
+    "protagonist_name": "Nacho",
+    "dedication_message": "¡Feliz cumpleaños! Que nunca te falten ideas, aventuras ni motivos para sorprenderte.",
+    "subtitle": "Una pequeña odisea temporal hecha a mano"
+  },
+  "environment": {
+    "os": "Windows",
+    "blender_binary": "D:/BLENDER/blender.exe",
+    "blender_version": "5.2.2 LTS",
+    "python_version": "3.12.10",
+    "render_engine_qa": "BLENDER_EEVEE",
+    "gltf_animation_mode": "NLA_TRACKS"
+  },
+  "units_and_scale": {
+    "unit_system": "METRIC",
+    "meters_per_unit": 1.0,
+    "blender_up_axis": "Z",
+    "gltf_up_axis": "Y",
+    "reference_heights_m": {
+      "protagonist": 1.65,
+      "visitor_future": 0.95,
+      "impossible_inventor": 1.78,
+      "time_guardian": 2.35,
+      "time_machine": 2.55,
+      "workbench": 0.88,
+      "birthday_cake": 0.34,
+      "stage_radius": 6.5
+    }
+  },
+  "visual_system": {
+    "style": "Fantasía retrofuturista artesanal inspirada en viajes temporales de los años 80",
+    "lighting_mood": "Cinematográfica cálida con acentos neón turquesa, dorado y violeta dimensional",
+    "palette": {
+      "night_blue": "#0E162B",
+      "deep_navy": "#192646",
+      "turquoise_neon": "#1FE0C8",
+      "cyan_glow": "#5EF2FF",
+      "retro_orange": "#F26A2E",
+      "amber_warm": "#FF9E44",
+      "antique_gold": "#E5B44B",
+      "brass_metal": "#C49238",
+      "temporal_violet": "#7A3EF0",
+      "mystic_magenta": "#B85CFF",
+      "warm_wood_dark": "#5A351E",
+      "warm_wood_light": "#965E37",
+      "skin_warm": "#F0B995",
+      "cream_frosting": "#FFF2DC"
+    }
+  },
+  "optimization_budgets": {
+    "max_triangles_per_character": 6500,
+    "max_triangles_per_scene_env": 18000,
+    "max_dynamic_lights_per_scene": 3,
+    "max_total_glb_payload_mb": 4.0,
+    "target_fps_desktop": 60,
+    "target_fps_mobile": 50,
+    "animation_fps": 24,
+    "use_shared_materials": true,
+    "progressive_scene_loading": true
+  },
+  "paths": {
+    "blender_scripts": "blender/scripts",
+    "blender_files": "blender/files",
+    "blender_renders": "blender/renders",
+    "glb_output": "game/assets/models",
+    "web_root": "game"
+  }
+}

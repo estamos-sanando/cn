@@ -1,0 +1,103 @@
+{
+  "runtime_assets": [
+    {
+      "file": "impossible_inventor.glb",
+      "kb": 303.4,
+      "verts": 62309,
+      "tris": 8142,
+      "draw_calls": 13,
+      "materials": 13,
+      "textures": 2,
+      "animations": 2
+    },
+    {
+      "file": "protagonist.glb",
+      "kb": 392.7,
+      "verts": 58938,
+      "tris": 10424,
+      "draw_calls": 11,
+      "materials": 11,
+      "textures": 1,
+      "animations": 5
+    },
+    {
+      "file": "scene1_birthday.glb",
+      "kb": 467.3,
+      "verts": 59706,
+      "tris": 23036,
+      "draw_calls": 61,
+      "materials": 15,
+      "textures": 2,
+      "animations": 7
+    },
+    {
+      "file": "scene2_dimension.glb",
+      "kb": 189.2,
+      "verts": 15270,
+      "tris": 7924,
+      "draw_calls": 46,
+      "materials": 10,
+      "textures": 0,
+      "animations": 6
+    },
+    {
+      "file": "scene3_workshop.glb",
+      "kb": 471.2,
+      "verts": 61646,
+      "tris": 20536,
+      "draw_calls": 91,
+      "materials": 17,
+      "textures": 2,
+      "animations": 6
+    },
+    {
+      "file": "scene4_return.glb",
+      "kb": 590.6,
+      "verts": 77088,
+      "tris": 28308,
+      "draw_calls": 76,
+      "materials": 15,
+      "textures": 2,
+      "animations": 5
+    },
+    {
+      "file": "time_guardian.glb",
+      "kb": 241.1,
+      "verts": 29896,
+      "tris": 6676,
+      "draw_calls": 8,
+      "materials": 8,
+      "textures": 0,
+      "animations": 3
+    },
+    {
+      "file": "visitor_future.glb",
+      "kb": 285.7,
+      "verts": 48246,
+      "tris": 8604,
+      "draw_calls": 11,
+      "materials": 11,
+      "textures": 1,
+      "animations": 2
+    }
+  ],
+  "library_assets": [
+    {
+      "file": "props_library.glb",
+      "kb": 632.6,
+      "verts": 89770,
+      "tris": 28180,
+      "draw_calls": 102,
+      "materials": 18,
+      "textures": 2,
+      "animations": 0
+    }
+  ],
+  "summary": {
+    "initial_boot_payload_kb": 860.0,
+    "total_4_scenes_plus_4_chars_kb": 2941.2,
+    "total_runtime_mb": 2.87,
+    "max_dynamic_lights_per_scene": 3,
+    "external_audio_payload_kb": 0.0
+  }
+}

@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+
+# Blender autosave backups
+*.blend1
+*.blend2
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

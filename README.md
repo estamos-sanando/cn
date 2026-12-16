@@ -1,0 +1,126 @@
+# UN CUMPLEAÑOS FUERA DEL TIEMPO
+
+Videojuego web 3D interactivo de fantasía retrofuturista artesanal inspirado en las aventuras temporales de los años 80, producido íntegramente desde cero con **Blender 5.2 LTS (Python)** y **Three.js (ES Modules)**.
+
+---
+
+## 1. Ejecutar el Juego Localmente
+
+Desde la raíz del proyecto (`d:\cumpleanacho`), ejecutá:
+
+```powershell
+python serve_game.py 8123
+```
+
+Luego abrí en cualquier navegador (computadora o celular en la misma red):
+
+- `http://localhost:8123`
+
+> `serve_game.py` sirve la carpeta `game/` con los tipos MIME exactos para módulos ES6 (`text/javascript`) y modelos binarios glTF 2.0 (`model/gltf-binary`). No requiere `npm install` ni pasos de compilación.
+
+---
+
+## 2. Cómo Cambiar el Nombre del Protagonista y la Dedicatoria
+
+Tenés **tres formas** de personalizar el nombre y el mensaje final:
+
+### Opción A — Archivo de configuración (`game/config.js`)
+Abrí `game/config.js` y editá los campos:
+
+```javascript
+protagonistName: (params.get("nombre") || "Nacho").trim(),
+dedicationMessage: (
+  params.get("dedicatoria") ||
+  "¡Feliz cumpleaños! Que nunca te falten ideas, aventuras ni motivos para sorprenderte."
+).trim(),
+```
+
+### Opción B — Parámetros directos en la URL (ideal para compartir enlace)
+Podés enviar un enlace personalizado sin tocar código:
+
+```text
+https://tu-dominio.com/?nombre=Nacho&dedicatoria=%C2%A1Feliz+cumplea%C3%B1os!+Por+mil+viajes+m%C3%A1s.
+```
+
+### Opción C — Desde la pantalla de inicio del juego
+Pulsá **«✎ Personalizar nombre y dedicatoria»** antes de presionar **COMENZAR AVENTURA**.
+
+---
+
+## 3. Estructura Completa de Entregables
+
+```text
+d:\cumpleanacho\
+├── README.md                              # Guía de ejecución, edición y publicación
+├── production_plan.md                     # Plan maestro de producción y dirección visual
+├── serve_game.py                          # Servidor HTTP local listo para usar
+├── config\
+│   ├── project_config.json                # Configuración central de escala, paleta y presupuestos
+│   ├── materials_library.json             # Especificación de los 24 materiales artesanales
+│   └── optimization_report.json           # Auditoría de peso, triángulos y draw calls
+├── blender\
+│   ├── files\                             # 10 Proyectos Blender (.blend) 100% editables
+│   │   ├── base_materials.blend           # Biblioteca base de materiales y paleta
+│   │   ├── protagonist.blend              # Protagonista + rig + 5 animaciones NLA
+│   │   ├── visitor_future.blend           # Personaje A: Visitante del futuro
+│   │   ├── impossible_inventor.blend      # Personaje B: Inventor imposible
+│   │   ├── time_guardian.blend            # Personaje C: Guardián del tiempo
+│   │   ├── props_library.blend            # Máquina del tiempo, taller, interactivos y torta
+│   │   ├── scene1_birthday.blend          # Escenario 1: El cumpleaños
+│   │   ├── scene2_dimension.blend         # Escenario 2: Dimensión desconocida
+│   │   ├── scene3_workshop.blend          # Escenario 3: Taller del inventor
+│   │   └── scene4_return.blend            # Escenario 4: Regreso y celebración
+│   ├── scripts\                           # Scripts Python reproducibles para Blender 5.2 LTS
+│   │   ├── common_utils.py
+│   │   ├── stage1_materials.py
+│   │   ├── stage2_protagonist.py
+│   │   ├── stage3_char_visitor.py
+│   │   ├── stage3_char_inventor.py
+│   │   ├── stage3_char_guardian.py
+│   │   ├── stage4_props.py
+│   │   ├── stage5_scenes.py
+│   │   ├── stage6_animations.py
+│   │   ├── stage9_optimization_audit.py
+│   │   ├── stage10_qa_verifier.py
+│   │   └── build_all.py                   # Regenera todo el pipeline 3D en un comando
+│   └── renders\                           # Renders PNG de verificación visual por etapa
+└── game\                                  # Carpeta estática lista para publicar en la web
+    ├── index.html
+    ├── config.js
+    ├── css\styles.css
+    ├── js\
+    │   ├── main.js
+    │   ├── sceneManager.js
+    │   ├── animationDirector.js
+    │   ├── audioManager.js
+    │   └── uiController.js
+    ├── vendor\                            # Three.js r160 + GLTFLoader locales (0 CDN externos)
+    └── assets\models\                     # Modelos y escenarios exportados en .glb (2.87 MB runtime)
+```
+
+---
+
+## 4. Regenerar o Editar Modelos en Blender
+
+Podés abrir cualquiera de los archivos `.blend` en `blender/files/` directamente con Blender `5.2 LTS`, o regenerar todos los `.blend`, `.glb` y renders QA desde cero mediante CLI:
+
+```powershell
+D:\BLENDER\blender.exe --background --python blender/scripts/build_all.py
+```
+
+Para ejecutar la suite completa de control de calidad (117 validaciones automáticas):
+
+```powershell
+python blender/scripts/stage10_qa_verifier.py
+```
+
+---
+
+## 5. Instrucciones de Publicación Web
+
+La carpeta `game/` es **100% estática y autónoma** (incluye Three.js local en `game/vendor/`, modelos `.glb` optimizados y audio Web Audio procedural sin archivos MP3 externos).
+
+- **Netlify / Cloudflare Pages**: arrastrá y soltá la carpeta `game/` directamente en Netlify Drop o configurá `Publish directory: game` (sin comando de build).
+- **Vercel**: ejecutá `npx vercel game --prod` o seleccioná `Root Directory: game` con `Framework Preset: Other`.
+- **GitHub Pages**: subí el contenido de `game/` a la rama `gh-pages` (o configurá GitHub Actions para desplegar `./game`) y activá GitHub Pages en `Settings -> Pages`.
+- **itch.io (HTML5 Game)**: comprimí el contenido interno de `game/` en un archivo `.zip` (de modo que `index.html` quede en la raíz del `.zip`), subilo como proyecto `HTML` y activá *This file will be played in the browser* + *Mobile friendly*.
