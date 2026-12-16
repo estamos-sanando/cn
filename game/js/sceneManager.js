@@ -5,14 +5,15 @@
 import * as THREE from "three";
 import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js";
 import { CharacterAnimator, SceneClipController, TweenQueue } from "./animationDirector.js";
+import { SolarMessage } from "./solarMessage.js";
 
 // Evita que el protagonista quede recortado por el borde izquierdo en pantallas 16:10 y móviles.
 const PROTAGONIST_SAFE_MIN_X = -1.0;
 
 const MODEL_PATHS = {
   protagonist: "./assets/models/protagonist.glb",
-  visitor: "./assets/models/visitor_future.glb",
   companion: "./assets/models/woman_temporal.glb",
+  inventor: "./assets/models/impossible_inventor.glb",
   scene1: "./assets/models/scene1_birthday.glb",
   scene2: "./assets/models/scene2_dimension.glb",
   scene3: "./assets/models/scene3_workshop.glb",
@@ -48,9 +49,9 @@ const SCENE_ATMOSPHERES = {
     dirColor: 0xc59bff,
     dirPos: [-3.5, 6.2, 4.2],
     dirIntensity: 1.85,
-    accentColor: 0x1fe0c8,
+    accentColor: 0xffb347,
     accentPos: [1.45, 1.35, 0.35],
-    accentIntensity: 3.8,
+    accentIntensity: 4.4,
     camBase: [0.25, 2.25, 5.45],
     camTarget: [0.05, 1.05, -0.35],
   },
@@ -143,6 +144,10 @@ export class SceneManager {
     this.charAnimators = new Map();
     this.activeSceneClips = null;
     this.tweens = new TweenQueue();
+    this.solarMessage = null;
+    this.scene2Cast = null;
+    this.scene4Cast = null;
+    this.cakeObject = null;
 
     this.currentSceneId = 0;
     this.elapsedTime = 0;
@@ -221,7 +226,7 @@ export class SceneManager {
             }
           });
           this.cache.set(key, gltf);
-          if (["protagonist", "visitor", "companion"].includes(key)) {
+          if (["protagonist", "companion", "inventor"].includes(key)) {
             this.charAnimators.set(key, new CharacterAnimator(gltf.scene, gltf.animations));
           }
           resolve(gltf);
@@ -259,7 +264,7 @@ export class SceneManager {
   }
 
   preloadRemainingAssets() {
-    const bgKeys = ["scene2", "visitor", "companion", "scene3", "scene4"];
+    const bgKeys = ["scene2", "companion", "scene4", "inventor"];
     (async () => {
       for (const k of bgKeys) {
         try {
@@ -297,11 +302,20 @@ export class SceneManager {
 
   _clearStage() {
     this.tweens.clear();
+    if (this.interactiveHitSphere && this.interactiveHitSphere.parent) {
+      this.interactiveHitSphere.parent.remove(this.interactiveHitSphere);
+    }
     this.interactionEnabled = false;
     this.interactiveTarget = null;
     this.interactiveHitSphere = null;
+    this.onInteractiveTriggered = null;
     this.isHoveringInteractive = false;
     document.body.style.cursor = "default";
+    if (this.solarMessage) this.solarMessage.setHover(false);
+    this.solarMessage = null;
+    this.scene2Cast = null;
+    this.scene4Cast = null;
+    this.cakeObject = null;
     if (this.activeSceneClips) {
       this.activeSceneClips.stopAll();
       this.activeSceneClips = null;
@@ -337,7 +351,10 @@ export class SceneManager {
     return charObj;
   }
 
-  _setupInteractiveObject(targetObj, hitRadius = 0.65, onTrigger) {
+  _setupInteractiveObject(targetObj, hitRadius = 0.65, onTrigger, { enabled = true } = {}) {
+    if (this.interactiveHitSphere && this.interactiveHitSphere.parent) {
+      this.interactiveHitSphere.parent.remove(this.interactiveHitSphere);
+    }
     this.interactiveTarget = targetObj;
     this.onInteractiveTriggered = onTrigger;
 
@@ -345,8 +362,18 @@ export class SceneManager {
     const hitGeo = new THREE.SphereGeometry(hitRadius, 10, 8);
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
     this.interactiveHitSphere = new THREE.Mesh(hitGeo, hitMat);
+    this.interactiveHitSphere.raycast = () => {};
     targetObj.add(this.interactiveHitSphere);
-    this.interactionEnabled = true;
+    this.interactionEnabled = Boolean(enabled);
+    this.isHoveringInteractive = false;
+  }
+
+  setInteractionEnabled(enabled) {
+    this.interactionEnabled = Boolean(enabled);
+    if (!this.interactionEnabled) {
+      this.isHoveringInteractive = false;
+      document.body.style.cursor = "default";
+    }
   }
 
   _testInteractiveHit() {
@@ -366,9 +393,188 @@ export class SceneManager {
     if (this.interactiveHitSphere && this.interactiveHitSphere.parent) {
       this.interactiveHitSphere.parent.remove(this.interactiveHitSphere);
     }
+    this.interactiveHitSphere = null;
     const cb = this.onInteractiveTriggered;
     this.onInteractiveTriggered = null;
     cb();
+  }
+
+  // =====================================================================
+  // INTERACCIÓN DEL SOL Y DEL CIERRE
+  // =====================================================================
+
+  enableSunInteraction(onTrigger) {
+    if (!this.solarMessage) return false;
+    this._setupInteractiveObject(this.solarMessage.root, 0.95, onTrigger, { enabled: true });
+    this.solarMessage.setHoverEnabled(true);
+    return true;
+  }
+
+  enableSunReturnInteraction(onTrigger) {
+    if (!this.solarMessage) return false;
+    this._setupInteractiveObject(this.solarMessage.root, 1.0, onTrigger, { enabled: true });
+    this.solarMessage.setHoverEnabled(true);
+    this.solarMessage.setReturnReady(true);
+    return true;
+  }
+
+  enableCakeInteraction(onTrigger) {
+    if (!this.cakeObject) return false;
+    this._setupInteractiveObject(this.cakeObject, 0.72, onTrigger, { enabled: true });
+    return true;
+  }
+
+  setSunMessageMode(active) {
+    if (!this.solarMessage) return;
+    this.solarMessage.setHoverEnabled(!active);
+    this.solarMessage.setReturnReady(false);
+    this.solarMessage.setIntensity(active ? 0.55 : 0);
+  }
+
+  setSunReturnReady(active) {
+    if (!this.solarMessage) return;
+    this.solarMessage.setReturnReady(Boolean(active));
+  }
+
+  /**
+   * Puente entre los estados narrativos del mensaje y el brillo del sol.
+   * "playing"   → el sol escucha, atenuado mientras suena el audio.
+   * "listening" → vuelve al estado base si el audio no está disponible.
+   * "finished"  → el mensaje terminó, el sol se enciende con fuerza.
+   * "returnReady" → el sol espera el toque de regreso.
+   */
+  setSunMessagePhase(phase) {
+    if (!this.solarMessage) return;
+    switch (phase) {
+      case "playing":
+        this.setInteractionEnabled(false);
+        this.solarMessage.setHover(false);
+        this.solarMessage.setHoverEnabled(false);
+        this.solarMessage.setReturnReady(false);
+        this.solarMessage.setIntensity(0.55);
+        break;
+      case "listening":
+        this.solarMessage.setHoverEnabled(true);
+        this.solarMessage.setReturnReady(false);
+        this.solarMessage.setIntensity(0);
+        break;
+      case "finished":
+        this.solarMessage.setHoverEnabled(false);
+        this.solarMessage.setReturnReady(false);
+        this.solarMessage.setIntensity(1);
+        break;
+      case "returnReady":
+        this.solarMessage.setHoverEnabled(true);
+        this.solarMessage.setReturnReady(true);
+        break;
+      default:
+        break;
+    }
+  }
+
+  companionPointAtSun() {
+    if (!this.scene2Cast || !this.solarMessage) return;
+    const { companion, companionAnim } = this.scene2Cast;
+    const worldPosition = new THREE.Vector3();
+    this.solarMessage.root.getWorldPosition(worldPosition);
+    companion.lookAt(worldPosition.x, companion.position.y + 0.12, worldPosition.z);
+    companionAnim.play("Point", {
+      loop: false,
+      fadeDuration: 0.2,
+      onFinished: () => companionAnim.play("Gesture_Talk", { loop: true, fadeDuration: 0.25 }),
+    });
+  }
+
+  companionLookAtPortal() {
+    if (!this.scene2Cast) return;
+    const { companion, companionAnim } = this.scene2Cast;
+    const envGltf = this.cache.get("scene2");
+    const portal =
+      envGltf?.scene.getObjectByName("S2_PortalVortex") ||
+      envGltf?.scene.getObjectByName("S2_Portal_Root");
+    const target = new THREE.Vector3(0.2, companion.position.y, -1.8);
+    if (portal) {
+      portal.getWorldPosition(target);
+      target.y = companion.position.y + 0.15;
+    }
+    companion.lookAt(target.x, target.y, target.z);
+    companionAnim.play("Point", {
+      loop: false,
+      fadeDuration: 0.22,
+      onFinished: () => companionAnim.play("Gesture_Talk", { loop: true, fadeDuration: 0.3 }),
+    });
+  }
+
+  playSolarReturnSequence(onFlash) {
+    if (!this.solarMessage) {
+      if (onFlash) onFlash();
+      return;
+    }
+    this.setInteractionEnabled(false);
+    this.solarMessage.setHover(false);
+    this.solarMessage.setHoverEnabled(false);
+    this.solarMessage.triggerBurst();
+
+    if (this.scene2Cast?.companion) {
+      const { companion, companionAnim } = this.scene2Cast;
+      companionAnim.play("Surprise", { loop: false, fadeDuration: 0.2 });
+      companion.lookAt(this.solarMessage.root.position.x, companion.position.y, this.solarMessage.root.position.z);
+    }
+
+    const startAccent = this.accentLight.intensity;
+    const startDir = this.dirLight.intensity;
+    this.tweens.add({
+      duration: 1.65,
+      easing: (t) => t * t,
+      onUpdate: (t) => {
+        this.accentLight.intensity = startAccent + t * 32;
+        this.dirLight.intensity = startDir + t * 6;
+      },
+      onComplete: () => {
+        if (onFlash) onFlash();
+      },
+    });
+  }
+
+  blowCandles() {
+    if (!this.activeSceneClips) return;
+    this.activeSceneClips.stopClip("S4_FlamesFlicker");
+    if (this.scene4Cast?.flames) {
+      const flames = this.scene4Cast.flames;
+      const start = flames.scale.x || 1;
+      this.tweens.add({
+        duration: 0.65,
+        easing: (t) => 1 - Math.pow(1 - t, 2),
+        onUpdate: (t) => flames.scale.setScalar(Math.max(0.04, start * (1 - t * 0.96))),
+        onComplete: () => {
+          flames.visible = false;
+        },
+      });
+    }
+    const startAccent = this.accentLight.intensity;
+    this.tweens.add({
+      duration: 0.9,
+      onUpdate: (t) => {
+        this.accentLight.intensity = startAccent + (2.4 - startAccent) * t;
+      },
+    });
+  }
+
+  playCakeCelebration() {
+    if (!this.scene4Cast) return;
+    const { protAnim, docAnim } = this.scene4Cast;
+    protAnim.play("Celebrate", { loop: true, fadeDuration: 0.2 });
+    docAnim.play("Gesture_React", { loop: false, fadeDuration: 0.2 });
+    if (this.activeSceneClips) {
+      this.activeSceneClips.setClipSpeed("S4_ConfettiCelebrate", 1.45);
+      this.activeSceneClips.setClipSpeed("S4_RingSpin", 1.2);
+    }
+    this.tweens.add({
+      duration: 1.4,
+      onUpdate: (t) => {
+        this.accentLight.intensity = 4.4 + Math.sin(t * Math.PI) * 8.5;
+      },
+    });
   }
 
   // =====================================================================
@@ -464,11 +670,10 @@ export class SceneManager {
     });
   }
 
-  async enterScene2(onPieceCollected) {
+  async enterScene2() {
     await Promise.all([
       this.loadAsset("scene2"),
       this.loadAsset("protagonist"),
-      this.loadAsset("visitor"),
       this.loadAsset("companion"),
     ]);
     this._clearStage();
@@ -483,7 +688,6 @@ export class SceneManager {
     this.activeSceneClips.playClip("S2_IsleFloat_0", { loop: true });
     this.activeSceneClips.playClip("S2_IsleFloat_1", { loop: true });
     this.activeSceneClips.playClip("S2_IsleFloat_2", { loop: true });
-    this.activeSceneClips.playClip("TP_IdleFloat", { loop: true });
 
     // Protagonista emerge del portal dimensional
     const prot = this._placeCharacter("protagonist", envGltf.scene, "Spawn_Protagonist", [-1.35, 0, 0.95], [0.2, 0, -0.4]);
@@ -497,16 +701,6 @@ export class SceneManager {
       duration: 0.65,
       onUpdate: (t) => prot.scale.setScalar(0.15 + 0.85 * t),
     });
-
-    // Visitante del futuro flota, parpadea y gesticula hacia el jugador
-    const visitor = this._placeCharacter("visitor", envGltf.scene, "Spawn_Visitor", [0.05, 0, -0.65], [-0.4, 0, 2.2]);
-    const visAnim = this.charAnimators.get("visitor");
-    visAnim.play("Gesture_Talk", {
-      loop: false,
-      fadeDuration: 0.15,
-      onFinished: () => visAnim.play("Idle_Float", { loop: true, fadeDuration: 0.35 }),
-    });
-    visitor.position.y = 0.05;
 
     // La compañera humana recibe a Nacho de frente en este paréntesis temporal.
     const companion = this._placeCharacter(
@@ -524,39 +718,22 @@ export class SceneManager {
     });
     companion.position.y = 0.02;
 
-    // Configurar Pieza Temporal interactiva
+    // La pieza temporal ya no existe en el recorrido: se oculta y su lugar
+    // lo ocupa el sol interactivo construido en Three.js.
     const pieceObj = envGltf.scene.getObjectByName("Interactive_TemporalPiece");
+    const sunPosition = new THREE.Vector3(1.45, 1.05, 0.35);
     if (pieceObj) {
-      pieceObj.scale.set(1.25, 1.25, 1.25);
-      this._setupInteractiveObject(pieceObj, 0.72, () => {
-        prot.lookAt(pieceObj.position.x, prot.position.y, pieceObj.position.z);
-        protAnim.play("ArmsMove", {
-          loop: false,
-          fadeDuration: 0.15,
-          onFinished: () => protAnim.play("Celebrate", { loop: true, fadeDuration: 0.25 }),
-        });
-        visAnim.play("Gesture_Talk", { loop: true, fadeDuration: 0.2 });
-        companion.lookAt(prot.position.x, companion.position.y, prot.position.z);
-        companionAnim.play("Interact", {
-          loop: false,
-          fadeDuration: 0.15,
-          onFinished: () => companionAnim.play("Idle", { loop: true, fadeDuration: 0.25 }),
-        });
-        this.activeSceneClips.stopClip("TP_IdleFloat");
-        this.activeSceneClips.playClip("TP_Collect", {
-          loop: false,
-          onFinished: () => {
-            if (onPieceCollected) onPieceCollected();
-          },
-        });
-        this.tweens.add({
-          duration: 1.1,
-          onUpdate: (t) => {
-            this.accentLight.intensity = 3.8 + Math.sin(t * Math.PI) * 6.0;
-          },
-        });
-      });
+      pieceObj.getWorldPosition(sunPosition);
+      pieceObj.visible = false;
     }
+
+    this.solarMessage = new SolarMessage({ position: sunPosition, scale: 1.02 });
+    this.solarMessage.setReturnReady(false);
+    this.solarMessage.setIntensity(0.08);
+    this.stageGroup.add(this.solarMessage.root);
+
+    this.scene2Cast = { prot, protAnim, companion, companionAnim, pieceObj };
+    return this.scene2Cast;
   }
 
   async enterScene3(onMechanismActivated) {
@@ -627,10 +804,11 @@ export class SceneManager {
     }
   }
 
-  async enterScene4(onCelebrationClimax) {
+  async enterScene4() {
     await Promise.all([
       this.loadAsset("scene4"),
       this.loadAsset("protagonist"),
+      this.loadAsset("inventor"),
     ]);
     this._clearStage();
     this.currentSceneId = 4;
@@ -646,6 +824,15 @@ export class SceneManager {
     this.activeSceneClips.playClip("S4_FlamesFlicker", { loop: true });
     this.activeSceneClips.playClip("S4_ConfettiCelebrate", { loop: true, timeScale: 0.85 });
 
+    // La torta es el foco del cierre y el objeto con el que se interactúa.
+    const cakeObject = envGltf.scene.getObjectByName("S4_BirthdayCake_Root");
+    const flames = envGltf.scene.getObjectByName("S4_BirthdayCake_Flames");
+    if (flames) {
+      flames.visible = true;
+      flames.scale.set(1, 1, 1);
+    }
+    this.cakeObject = cakeObject || null;
+
     // Protagonista regresa y celebra frente a la torta mirando hacia la cámara/fiesta
     const prot = this._placeCharacter("protagonist", envGltf.scene, "Spawn_Protagonist", [-0.85, 0.08, 0.85], [0.2, 0.08, 3.2]);
     const protAnim = this.charAnimators.get("protagonist");
@@ -655,16 +842,42 @@ export class SceneManager {
       onFinished: () => protAnim.play("Celebrate", { loop: true, fadeDuration: 0.25 }),
     });
 
-    // El protagonista reaparece en el cuarto original; la escena recupera la fiesta.
-    this.tweens.add({
-      duration: 5.2,
-      onUpdate: (t) => {
-        this.accentLight.intensity = 3.4 + 0.5 * Math.sin(t * Math.PI * 6);
-      },
-      onComplete: () => {
-        if (onCelebrationClimax) onCelebrationClimax();
-      },
+    // Doc Brown reutiliza al inventor del taller como secundario del reencuentro.
+    const doc = this._placeCharacter(
+      "inventor",
+      envGltf.scene,
+      "Spawn_DocBrown",
+      [1.28, 0, 0.92],
+      [prot.position.x, 0, prot.position.z]
+    );
+    doc.position.y = 0.02;
+    const docAnim = this.charAnimators.get("inventor");
+    docAnim.play("Gesture_React", {
+      loop: false,
+      fadeDuration: 0.2,
+      onFinished: () => docAnim.play("Idle_Tinker", { loop: true, fadeDuration: 0.4 }),
     });
+
+    this.scene4Cast = { prot, protAnim, doc, docAnim, cakeObject, flames };
+    return this.scene4Cast;
+  }
+
+  /** Doc Brown gesticula mientras habla y vuelve a su idle de inventor. */
+  playDocGreeting() {
+    if (!this.scene4Cast?.docAnim) return;
+    const { docAnim } = this.scene4Cast;
+    docAnim.play("Gesture_React", {
+      loop: false,
+      fadeDuration: 0.18,
+      onFinished: () => docAnim.play("Idle_Tinker", { loop: true, fadeDuration: 0.4 }),
+    });
+  }
+
+  /** Habilita la torta como objeto interactivo del cierre. */
+  revealCakeInteraction(onTrigger) {
+    if (!this.cakeObject) return false;
+    this._setupInteractiveObject(this.cakeObject, 0.8, onTrigger, { enabled: true });
+    return true;
   }
 
   // =====================================================================
@@ -681,6 +894,12 @@ export class SceneManager {
     }
     for (const anim of this.charAnimators.values()) {
       anim.update(clampedDt);
+    }
+
+    // El sol procedural respira, rota y reacciona al puntero.
+    if (this.solarMessage) {
+      this.solarMessage.setHover(this.interactionEnabled && this.isHoveringInteractive);
+      this.solarMessage.update(clampedDt);
     }
 
     // Movimiento cinematográfico suave de cámara (respiración + paralaje sutil)
