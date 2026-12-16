@@ -86,6 +86,7 @@ export class MessageAudio {
       this.prepared = false;
       this.available = null;
       this.source = null;
+      if (this.element?.parentNode) this.element.parentNode.removeChild(this.element);
       this.element = null;
       this._preparePromise = null;
       this._probeResults = [];
@@ -119,7 +120,7 @@ export class MessageAudio {
     this.prepared = true;
     this._lastError = this.available ? null : "missing";
 
-    if (this.element) this._bindElement(this.element);
+    if (this.element) this._attachElement(this.element);
     if (this.cb.onPrepared) {
       this.cb.onPrepared({
         available: this.available,
@@ -185,6 +186,21 @@ export class MessageAudio {
     });
   }
 
+  _attachElement(audio) {
+    audio.muted = false;
+    audio.setAttribute("playsinline", "");
+    audio.setAttribute("aria-hidden", "true");
+    audio.style.position = "absolute";
+    audio.style.width = "0";
+    audio.style.height = "0";
+    audio.style.opacity = "0";
+    audio.style.pointerEvents = "none";
+    if (typeof document !== "undefined" && audio.parentNode !== document.body) {
+      document.body.appendChild(audio);
+    }
+    this._bindElement(audio);
+  }
+
   _bindElement(audio) {
     if (this._bound) return;
     this._bound = true;
@@ -221,8 +237,10 @@ export class MessageAudio {
       return { ok: false, reason: "already_ended" };
     }
 
-    const ready = await this.prepare();
-    if (!ready || !this.element) {
+    if (!this.prepared) {
+      await this.prepare();
+    }
+    if (!this.element) {
       this._lastError = "missing";
       if (this.cb.onUnavailable) {
         this.cb.onUnavailable({
@@ -238,6 +256,7 @@ export class MessageAudio {
     this._endedNotified = false;
     this._lastError = null;
     const audio = this.element;
+    audio.muted = false;
     audio.volume = clamp(Number(this.config.audioVolume ?? 1), 0, 1);
     try {
       audio.currentTime = 0;

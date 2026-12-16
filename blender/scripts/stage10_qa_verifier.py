@@ -241,7 +241,7 @@ def main():
         "EL MENSAJE ESTÁ AQUÍ",
         "¡Por fin! ¡Pensé que te habías perdido en otra época!",
         "Al final, algunos viajes son mucho más largos de lo que parecen. Pero lo importante es volver para seguir celebrando",
-        "¡Feliz cumpleaños! Que nunca te falten ideas, aventuras ni motivos para sorprenderte.",
+        "¡Feliz cumpleaños! Te quiero.",
         "solazo",
     ]
     for s in required_strings:

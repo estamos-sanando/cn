@@ -23,7 +23,7 @@ export const GAME_CONFIG = {
   // === PROTAGONISTA Y CIERRE (FIJOS) ===
   protagonistName: "NACHO",
   dedicationMessage:
-    "¡Feliz cumpleaños! Que nunca te falten ideas, aventuras ni motivos para sorprenderte.",
+    "¡Feliz cumpleaños! Te quiero.",
 
   // === AUDIO Y RENDIMIENTO ===
   soundEnabledByDefault: true,

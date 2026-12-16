@@ -4,7 +4,7 @@ Fecha: 16 de diciembre de 2026
 Entorno: Windows + Chromium, servidor local `python serve_game.py 8123`, URL `http://127.0.0.1:8123/?dev=1&v=4`.  
 Suite estática: `python blender/scripts/stage10_qa_verifier.py` → **185 verificaciones, 0 errores**.
 
-La corrida final se hizo con `localStorage` limpio para descartar residuos de pruebas anteriores. El audio entregado es `game/assets/audio/mensaje_personal/mensaje.mp3` (MP3 real con cabecera ID3, 2.430.064 bytes, 101,25 segundos).
+La corrida final se hizo con `localStorage` limpio para descartar residuos de pruebas anteriores. El audio entregado es `game/assets/audio/mensaje_personal/mensaje.mp3` (MP3 real con cabecera ID3, 101,25 segundos), normalizado a -16 LUFS para que la voz se escuche con claridad; el contenido es exactamente el mismo archivo entregado, sin regenerar ni reemplazar.
 
 ## Resultado general
 

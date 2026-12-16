@@ -43,6 +43,8 @@ El audio **no se genera ni se reemplaza**: tiene que ser un archivo real. Copial
 game/assets/audio/mensaje_personal/mensaje.mp3   (o .wav / .ogg)
 ```
 
+El archivo entregado ya está integrado y se normalizó a **-16 LUFS** (mismo contenido, sin TTS ni audio de reemplazo) para que la voz se escuche al nivel de una llamada. Si lo probás en iPhone, el interruptor de silencio del costado silencia el audio del navegador: ponelo en modo timbre y subí el volumen del dispositivo.
+
 También podés fijar una ruta exacta en `game/config.js`:
 
 ```javascript

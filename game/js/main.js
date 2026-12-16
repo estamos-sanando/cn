@@ -315,7 +315,7 @@ class BirthdayTimeGame {
     this.sceneManager.setInteractionEnabled(false);
     this.ui.showMessagePlayer({
       status: secret.playingText,
-      detail: "Escuchá hasta el final.",
+      detail: "Escuchá hasta el final. Si no lo escuchás, subí el volumen del dispositivo.",
     });
     this.ui.setDevSkipVisible(false);
 
@@ -342,7 +342,10 @@ class BirthdayTimeGame {
 
     this.audio.setAmbientDucked(true);
     this.sceneManager.setSunMessagePhase("playing");
-    this.ui.setMessagePlayerStatus(secret.playingText, "Escuchá hasta el final.");
+    this.ui.setMessagePlayerStatus(
+      secret.playingText,
+      "Escuchá hasta el final. Si no lo escuchás, subí el volumen del dispositivo."
+    );
     this.ui.setDevSkipVisible(false);
 
     // Por si el archivo es tan corto que terminó antes de registrar el estado.
