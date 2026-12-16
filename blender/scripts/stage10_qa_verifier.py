@@ -58,6 +58,7 @@ def main():
         "visitor_future.blend",
         "impossible_inventor.blend",
         "time_guardian.blend",
+        "woman_temporal.blend",
         "props_library.blend",
         "scene1_birthday.blend",
         "scene2_dimension.blend",
@@ -82,6 +83,11 @@ def main():
         "visitor_future.glb": {
             "anims": ["Idle_Float", "Gesture_Talk"],
             "nodes": ["Visitor_Rig", "VisitorFuture_Mesh"],
+            "needs_skin": True,
+        },
+        "woman_temporal.glb": {
+            "anims": ["Idle", "Walk", "Wave", "Gesture_Talk", "Point", "Surprise", "Interact"],
+            "nodes": ["TemporalCompanion_Rig", "TemporalCompanion_Mesh"],
             "needs_skin": True,
         },
         "impossible_inventor.glb": {
@@ -116,7 +122,7 @@ def main():
                 "TP_IdleFloat",
                 "TP_Collect",
             ],
-            "nodes": ["Spawn_Protagonist", "Spawn_Visitor", "Interactive_TemporalPiece"],
+            "nodes": ["Spawn_Protagonist", "Spawn_Visitor", "Spawn_Companion", "Interactive_TemporalPiece"],
             "needs_skin": False,
         },
         "scene3_workshop.glb": {
@@ -128,7 +134,7 @@ def main():
                 "Btn_IdlePulse",
                 "Btn_Activate",
             ],
-            "nodes": ["Spawn_Protagonist", "Spawn_Inventor", "Interactive_ActivationButton"],
+            "nodes": ["Spawn_Protagonist", "Spawn_Companion", "Interactive_ActivationButton"],
             "needs_skin": False,
         },
         "scene4_return.glb": {
@@ -139,7 +145,7 @@ def main():
                 "S4_FlamesFlicker",
                 "S4_ConfettiCelebrate",
             ],
-            "nodes": ["Spawn_Protagonist", "Spawn_Guardian", "S4_BirthdayCake_Root", "S4_ConfettiCloud"],
+            "nodes": ["Spawn_Protagonist", "S4_BirthdayCake_Root", "S4_ConfettiCloud"],
             "needs_skin": False,
         },
     }
@@ -191,6 +197,11 @@ def main():
             f"Ruta modelo válida: {rel_url}",
             f"Ruta modelo rota: {rel_url}",
         )
+    check(
+        "./assets/models/woman_temporal.glb" in sm_text and "impossible_inventor.glb" not in sm_text and "time_guardian.glb" not in sm_text,
+        "Runtime carga a la compañera y no carga los humanos secundarios anteriores",
+        "El runtime aún referencia un personaje humano secundario anterior o falta woman_temporal.glb",
+    )
 
     for vendor_rel in ("vendor/three.module.min.js", "vendor/loaders/GLTFLoader.js", "vendor/utils/BufferGeometryUtils.js"):
         vp = os.path.join(GAME_DIR, vendor_rel)
@@ -205,9 +216,9 @@ def main():
     required_strings = [
         "Hoy parecía un cumpleaños normal... hasta que el tiempo decidió hacer otra cosa",
         "INICIAR VIAJE",
-        "¡Por fin llegaste! Tenemos un pequeño problema temporal",
-        "¡Excelente! Ahora solo falta activar el mecanismo. No preguntes qué puede salir mal",
-        "Toda aventura merece un regreso. Y hoy, especialmente, una celebración",
+        "Esto es solo un desvío de tu cumpleaños. Recuperemos la pieza y la máquina te llevará de vuelta",
+        "La pieza ya está lista. Activá el mecanismo y volvemos a la fiesta",
+        "Lo extraordinario había sido un paréntesis",
         "¡Feliz cumpleaños! Que nunca te falten ideas, aventuras ni motivos para sorprenderte.",
     ]
     for s in required_strings:
@@ -218,6 +229,23 @@ def main():
     check("viewport-fit=cover" in html_text, "Meta viewport móvil configurado", "Falta meta viewport móvil")
     check("touch-action: manipulation" in css_text, "Soporte táctil CSS configurado", "Falta touch-action en CSS")
     check("w < h ? 54 : 43" in sm_text, "FOV adaptativo para celulares verticales activo", "Falta FOV adaptativo móvil")
+
+    # 7. Verificar que las diez capturas visuales estén enlazadas y existan.
+    capture_doc = os.path.join(PROJECT_ROOT, "docs", "capturas", "README.md")
+    capture_text = open(capture_doc, encoding="utf-8").read() if os.path.exists(capture_doc) else ""
+    capture_links = re.findall(r"\]\(([^)]+)\)", capture_text)
+    check(
+        len(capture_links) == 10,
+        "Índice de validación enlaza exactamente 10 capturas",
+        f"El índice de capturas falta o no contiene 10 enlaces (encontrados: {len(capture_links)})",
+    )
+    for link in capture_links:
+        capture_path = os.path.normpath(os.path.join(os.path.dirname(capture_doc), link))
+        check(
+            os.path.isfile(capture_path),
+            f"Captura visual disponible: {link}",
+            f"Captura visual faltante: {link}",
+        )
 
     print(f"\nRESULTADO FINAL QA ETAPA 10: {checks_passed} verificaciones superadas, {len(errors)} errores.")
     if errors:

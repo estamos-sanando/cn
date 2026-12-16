@@ -2,7 +2,7 @@
 stage5_scenes.py — ETAPA 5: Construcción de los Cuatro Escenarios 3D Completos
 1. Escenario 1 — El cumpleaños (scene1_birthday.blend / .glb)
 2. Escenario 2 — Dimensión desconocida (scene2_dimension.blend / .glb)
-3. Escenario 3 — Taller del inventor (scene3_workshop.blend / .glb)
+3. Escenario 3 — Taller del tiempo (scene3_workshop.blend / .glb)
 4. Escenario 4 — Regreso (scene4_return.blend / .glb)
 
 Cada escenario incluye suelo/terreno, paredes o envolvente de fondo, iluminación,
@@ -308,6 +308,7 @@ def populate_scene2_dimension():
 
     create_empty("Spawn_Protagonist", location=(-1.35, -0.95, 0.0), rotation=(0, 0, math.radians(-20)))
     create_empty("Spawn_Visitor", location=(0.05, 0.65, 0.0), rotation=(0, 0, math.radians(10)))
+    create_empty("Spawn_Companion", location=(0.95, 0.55, 0.0), rotation=(0, 0, math.radians(6)))
     return {
         "portal_vortex": vortex_mesh,
         "temporal_piece": temporal_piece,
@@ -316,7 +317,7 @@ def populate_scene2_dimension():
 
 
 # =========================================================================
-# ESCENARIO 3 — TALLER DEL INVENTOR
+# ESCENARIO 3 — TALLER DEL TIEMPO
 # =========================================================================
 
 def populate_scene3_workshop():
@@ -396,7 +397,7 @@ def populate_scene3_workshop():
     build_cable_run("S3_CableR", [(1.35, 2.35, 0.12), (0.95, 1.15, 0.04), (0.32, -0.20, 0.10)], radius=0.032, mat_key="Mat_Copper_Aged", mats=mats)
 
     create_empty("Spawn_Protagonist", location=(-1.35, -1.15, 0.0), rotation=(0, 0, math.radians(-28)))
-    create_empty("Spawn_Inventor", location=(1.15, 0.55, 0.0), rotation=(0, 0, math.radians(24)))
+    create_empty("Spawn_Companion", location=(1.15, 0.55, 0.0), rotation=(0, 0, math.radians(24)))
     return {
         "artifact": artifact,
         "wall_gears": wall_gears,
@@ -409,57 +410,25 @@ def populate_scene3_workshop():
 
 def populate_scene4_return():
     mats = ensure_material_library()
+    # El regreso reutiliza el cuarto original: máquina, alfombra, regalos y decoración
+    # mantienen continuidad con la primera escena. Se agregan torta y confeti al festejo.
+    tm = populate_scene1_birthday()
 
-    # Plataforma festiva con anillos dorados y turquesa luminosos
-    plat_objs = [
-        add_cylinder("S4_StageBase", radius1=5.25, radius2=5.45, depth=0.26, segments=32, location=(0, 0, -0.13), mat=mats["Mat_WarmWood_Dark"]),
-        add_torus("S4_StageGoldRim", major_radius=5.22, minor_radius=0.06, major_seg=32, minor_seg=8, location=(0, 0, -0.01), mat=mats["Mat_AntiqueGold_Brass"]),
-        add_cylinder("S4_CenterDais", radius1=2.65, radius2=2.75, depth=0.08, segments=28, location=(0, -0.25, 0.04), mat=mats["Mat_Fabric_Purple"]),
-        add_torus("S4_DaisGlowRing", major_radius=2.72, minor_radius=0.032, major_seg=28, minor_seg=8, location=(0, -0.25, 0.05), mat=mats["Mat_Gold_Glow"]),
-    ]
-    join_parts_into_mesh("Scene4_CelebrationPlatform", plat_objs)
-
-    # Fondo festivo cálido con ventanales dorados brillantes
-    build_curved_backdrop_room(
-        "Scene4", radius=4.85, wall_height=3.65, panels=5,
-        wall_mat_key="Mat_NightBlue_Wall", wainscot_mat_key="Mat_WarmWood_Light",
-        arch_glow_key="Mat_Gold_Glow", mats=mats
-    )
-
-    # Máquina del tiempo estabilizada al fondo-izquierda tras el regreso
-    tm = build_time_machine("S4_TimeMachine", location=(-1.65, 1.55, 0.0), rotation=(0, 0, math.radians(-24)), mats=mats)
-
-    # Mesa central de celebración con la TORTA, PLATO Y VELAS ENCENDIDAS
     table_objs = [
         add_cylinder("S4_TableBase", radius1=0.45, radius2=0.38, depth=0.08, segments=20, location=(0, 0, 0.04), mat=mats["Mat_AntiqueGold_Brass"]),
         add_cylinder("S4_TableLeg", radius1=0.12, radius2=0.10, depth=0.66, segments=16, location=(0, 0, 0.37), mat=mats["Mat_WarmWood_Dark"]),
         add_cylinder("S4_TableTop", radius1=0.76, radius2=0.72, depth=0.07, segments=24, location=(0, 0, 0.72), mat=mats["Mat_WarmWood_Light"]),
         add_torus("S4_TableClothTrim", major_radius=0.75, minor_radius=0.032, major_seg=24, minor_seg=8, location=(0, 0, 0.71), mat=mats["Mat_AntiqueGold_Brass"]),
     ]
-    join_parts_into_mesh("S4_CakeTable", table_objs, location=(0.20, -0.55, 0.08))
+    cake_table = join_parts_into_mesh("S4_CakeTable", table_objs, location=(0.20, -0.55, 0.08))
     cake_set = build_birthday_cake_set("S4_BirthdayCake", location=(0.20, -0.55, 0.83), scale=(1.15, 1.15, 1.15), mats=mats)
+    confetti = build_confetti_cloud("S4_ConfettiCloud", center=(0.15, -0.25, 2.05), radius=2.15, height_span=1.65, count=42, mats=mats)
 
-    # Decoración festiva abundante: guirnaldas, globos, regalos y confeti 3D
-    build_bunting_garland("S4_GarlandMain", p_start=(-3.8, 1.9, 3.25), p_end=(3.8, 1.9, 3.25), sag=0.48, flags=11, mats=mats)
-    build_bunting_garland("S4_GarlandLeft", p_start=(-4.1, -0.4, 3.05), p_end=(-0.2, 3.6, 3.35), sag=0.35, flags=8, mats=mats)
-    build_bunting_garland("S4_GarlandRight", p_start=(0.2, 3.6, 3.35), p_end=(4.1, -0.4, 3.05), sag=0.35, flags=8, mats=mats)
-
-    build_balloon_bunch("S4_BalloonsL", location=(-3.35, -0.35, 0.0), mats=mats)
-    build_balloon_bunch("S4_BalloonsR", location=(3.15, 0.15, 0.0), mats=mats)
-    build_balloon_bunch("S4_BalloonsBack", location=(2.25, 2.35, 0.0), mats=mats)
-
-    build_gift_box("S4_GiftA", size=(0.40, 0.40, 0.34), location=(2.25, -0.55, 0.0), rotation=(0, 0, -0.4), box_mat_key="Mat_RetroOrange_Paint", ribbon_mat_key="Mat_AntiqueGold_Brass", mats=mats)
-    build_gift_box("S4_GiftB", size=(0.32, 0.34, 0.28), location=(2.72, -0.25, 0.0), rotation=(0, 0, 0.3), box_mat_key="Mat_Turquoise_Glow", ribbon_mat_key="Mat_Fabric_Purple", mats=mats)
-    build_gift_box("S4_GiftC", size=(0.28, 0.28, 0.24), location=(2.48, -0.35, 0.34), rotation=(0, 0, 0.15), box_mat_key="Mat_Fabric_Purple", ribbon_mat_key="Mat_Gold_Glow", mats=mats)
-
-    confetti = build_confetti_cloud("S4_ConfettiCloud", center=(0.15, -0.25, 2.05), radius=2.55, height_span=1.85, count=54, mats=mats)
-
-    create_empty("Spawn_Protagonist", location=(-0.85, -0.85, 0.08), rotation=(0, 0, math.radians(-22)))
-    create_empty("Spawn_Guardian", location=(1.45, 1.35, 0.08), rotation=(0, 0, math.radians(24)))
     return {
         "time_machine": tm,
         "cake_set": cake_set,
         "confetti": confetti,
+        "cake_table": cake_table,
     }
 
 

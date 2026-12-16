@@ -23,7 +23,7 @@ export const GAME_CONFIG = {
   soundEnabledByDefault: true,
   maxPixelRatio: 2.0,
 
-  // === GUION Y DIÁLOGOS OFICIALES DE LAS 4 ESCENAS ===
+  // === GUION: cumpleaños, paréntesis temporal y regreso ===
   scenes: {
     1: {
       id: 1,
@@ -37,28 +37,28 @@ export const GAME_CONFIG = {
     2: {
       id: 2,
       title: "Escena 2 · Dimensión desconocida",
-      speakerKey: "visitor",
-      speakerLabel: "Visitante del futuro",
+      speakerKey: "companion",
+      speakerLabel: "Compañera temporal",
       dialogue:
-        "«¡Por fin llegaste! Tenemos un pequeño problema temporal».",
+        "«Esto es solo un desvío de tu cumpleaños. Recuperemos la pieza y la máquina te llevará de vuelta».",
       interactionHint: "Tocá o hacé clic en la pieza temporal brillante",
     },
     3: {
       id: 3,
-      title: "Escena 3 · Taller del inventor",
-      speakerKey: "inventor",
-      speakerLabel: "Inventor imposible",
+      title: "Escena 3 · Taller del tiempo",
+      speakerKey: "companion",
+      speakerLabel: "Compañera temporal",
       dialogue:
-        "«¡Excelente! Ahora solo falta activar el mecanismo. No preguntes qué puede salir mal».",
+        "«La pieza ya está lista. Activá el mecanismo y volvemos a la fiesta».",
       interactionHint: "Activá el botón naranja del mecanismo central",
     },
     4: {
       id: 4,
       title: "Escena 4 · El regreso",
-      speakerKey: "guardian",
-      speakerLabel: "Guardián del tiempo",
+      speakerKey: "narrator",
+      speakerLabel: "Narrador",
       dialogue:
-        "«Toda aventura merece un regreso. Y hoy, especialmente, una celebración».",
+        "«La máquina se apagó y el cumpleaños seguía esperándolo. Lo extraordinario había sido un paréntesis; la celebración, no».",
     },
   },
 };

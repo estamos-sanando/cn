@@ -35,6 +35,7 @@ from common_utils import (
     link_obj,
 )
 from stage1_materials import ensure_material_library
+from character_materials import ensure_character_materials
 
 
 def create_protagonist_armature():
@@ -81,216 +82,191 @@ def create_protagonist_armature():
 
 
 def model_protagonist_parts(mats):
-    """Modela individualmente cada pieza anatómica, facial y de vestimenta del protagonista."""
+    """Cumpleañero adulto de cabeza rapada, barba corta y remera verde."""
     parts = []  # Lista de tuplas (obj, bone_name)
 
-    # 1. CABEZA Y OREJAS
+    # 1. Rostro adulto redondeado, orejas y cuero cabelludo rapado.
     head_profile = [
-        (0.05, 1.32),
-        (0.115, 1.35),
-        (0.152, 1.40),
-        (0.162, 1.46),
-        (0.156, 1.53),
-        (0.125, 1.585),
-        (0.06, 1.615),
+        (0.045, 1.325),
+        (0.105, 1.345),
+        (0.151, 1.385),
+        (0.170, 1.445),
+        (0.164, 1.515),
+        (0.130, 1.575),
+        (0.060, 1.610),
     ]
-    head = add_lathe_object("Head_Skull", head_profile, segments=22, mat=mats["Mat_Skin_Warm"])
-    head.scale = (1.0, 0.95, 1.0)
+    head = add_lathe_object("Head_RoundedShaved", head_profile, segments=24, mat=mats["Mat_Skin_Warm"])
+    head.scale = (1.04, 0.98, 1.0)
     parts.append((head, "Head"))
 
     for side, sx in (("L", 1.0), ("R", -1.0)):
         ear = add_uv_sphere(
-            f"Ear_{side}", radius=0.036, u_segments=12, v_segments=10,
-            scale=(0.55, 0.85, 1.25), location=(sx * 0.162, -0.01, 1.445),
+            f"Ear_{side}", radius=0.036, u_segments=14, v_segments=10,
+            scale=(0.55, 0.82, 1.25), location=(sx * 0.166, -0.005, 1.445),
             mat=mats["Mat_Skin_Warm"]
         )
         parts.append((ear, "Head"))
 
-    # 2. CABELLO ESTILIZADO (base + mechones dinámicos años 80)
-    hair_cap = add_uv_sphere(
-        "Hair_Cap", radius=0.172, u_segments=18, v_segments=14,
-        scale=(1.04, 1.01, 0.90), location=(0, 0.010, 1.508),
-        mat=mats["Mat_Hair_Chestnut"]
-    )
-    parts.append((hair_cap, "Head"))
-
-    # Flequillo y mechones esculpidos con curvas tubulares cónicas
-    hair_strands = [
-        ("Hair_Bang_Main", [(-0.08, -0.10, 1.59), (0.02, -0.165, 1.575), (0.11, -0.155, 1.535)], 0.046, 0.25),
-        ("Hair_Bang_Upper", [(-0.04, -0.05, 1.625), (0.05, -0.14, 1.615), (0.14, -0.13, 1.57)], 0.042, 0.22),
-        ("Hair_Bang_Left", [(-0.06, -0.11, 1.585), (-0.13, -0.145, 1.545), (-0.16, -0.11, 1.49)], 0.038, 0.28),
-        ("Hair_Crown_Spire", [(0.0, 0.02, 1.61), (0.04, -0.03, 1.66), (0.09, -0.06, 1.645)], 0.034, 0.2),
-        ("Hair_Side_L", [(0.145, -0.04, 1.54), (0.172, -0.05, 1.48), (0.165, -0.03, 1.43)], 0.033, 0.35),
-        ("Hair_Side_R", [(-0.145, -0.04, 1.54), (-0.172, -0.05, 1.48), (-0.165, -0.03, 1.43)], 0.033, 0.35),
-        ("Hair_Nape", [(0.0, 0.145, 1.48), (0.0, 0.168, 1.41), (0.0, 0.155, 1.355)], 0.065, 0.45),
-    ]
-    for s_name, pts, rad, tap in hair_strands:
-        strand = add_tube_curve(s_name, pts, radius=rad, bevel_res=4, taper_end=tap, mat=mats["Mat_Hair_Chestnut"])
-        parts.append((strand, "Head"))
-
-    # 3. RASGOS FACIALES (ojos, cejas, nariz, boca)
+    # Cejas pobladas, ojos oscuros, nariz redondeada, bigote y barba corta.
     for side, sx in (("L", 1.0), ("R", -1.0)):
         eye_white = add_uv_sphere(
             f"Eye_Sclera_{side}", radius=0.032, u_segments=14, v_segments=12,
-            scale=(0.95, 0.45, 1.12), location=(sx * 0.058, -0.142, 1.452),
+            scale=(0.98, 0.45, 1.12), location=(sx * 0.061, -0.150, 1.462),
             mat=mats["Mat_Cream_Frosting"]
         )
         pupil = add_uv_sphere(
             f"Eye_Pupil_{side}", radius=0.020, u_segments=12, v_segments=10,
-            scale=(0.9, 0.45, 1.1), location=(sx * 0.056, -0.153, 1.452),
+            scale=(0.9, 0.45, 1.1), location=(sx * 0.059, -0.162, 1.462),
             mat=mats["Mat_Eye_Dark"]
         )
         spark = add_uv_sphere(
             f"Eye_Highlight_{side}", radius=0.0065, u_segments=8, v_segments=8,
-            location=(sx * 0.064, -0.159, 1.463),
+            location=(sx * 0.066, -0.168, 1.473),
             mat=mats["Mat_Cream_Frosting"]
         )
         parts.extend([(eye_white, "Head"), (pupil, "Head"), (spark, "Head")])
 
         brow = add_rounded_box(
-            f"Eyebrow_{side}", size=(0.052, 0.016, 0.013),
-            location=(sx * 0.060, -0.150, 1.498),
-            rotation=(0, sx * math.radians(-7), sx * math.radians(5)),
-            bevel_width=0.005, mat=mats["Mat_Hair_Chestnut"]
+            f"Eyebrow_{side}", size=(0.067, 0.020, 0.018),
+            location=(sx * 0.063, -0.155, 1.510),
+            rotation=(0, sx * math.radians(-5), sx * math.radians(4)),
+            bevel_width=0.007, mat=mats["Mat_Hair_Chestnut"]
         )
         parts.append((brow, f"Brow.{side}"))
 
     nose = add_uv_sphere(
-        "Nose", radius=0.019, u_segments=12, v_segments=10,
-        scale=(0.85, 1.15, 0.9), location=(0.0, -0.160, 1.425),
+        "Nose", radius=0.024, u_segments=14, v_segments=10,
+        scale=(0.9, 1.12, 0.9), location=(0.0, -0.172, 1.432),
         mat=mats["Mat_Skin_Warm"]
     )
     parts.append((nose, "Head"))
 
-    # Sonrisa cálida estilizada vinculada al hueso Mouth
+    for side, sx in (("L", 1.0), ("R", -1.0)):
+        beard_side = add_uv_sphere(
+            f"Beard_Jaw_{side}", radius=0.031, u_segments=14, v_segments=10,
+            scale=(1.0, 0.82, 1.0), location=(sx * 0.101, -0.099, 1.378),
+            mat=mats["Mat_Hair_Chestnut"]
+        )
+        sideburn = add_tube_curve(
+            f"Beard_Sideburn_{side}",
+            [(sx * 0.151, -0.065, 1.47), (sx * 0.158, -0.103, 1.425), (sx * 0.132, -0.120, 1.385)],
+            radius=0.013, bevel_res=3, taper_end=0.75, mat=mats["Mat_Hair_Chestnut"]
+        )
+        parts.extend([(beard_side, "Head"), (sideburn, "Head")])
+
+    chin_beard = add_uv_sphere(
+        "Beard_ShortChin", radius=0.043, u_segments=14, v_segments=10,
+        scale=(1.15, 0.62, 0.46), location=(0.0, -0.105, 1.354),
+        mat=mats["Mat_Hair_Chestnut"]
+    )
+    parts.append((chin_beard, "Head"))
+
+    moustache = add_tube_curve(
+        "Moustache_Short",
+        [(-0.052, -0.172, 1.405), (-0.025, -0.181, 1.398), (0.0, -0.183, 1.402),
+         (0.025, -0.181, 1.398), (0.052, -0.172, 1.405)],
+        radius=0.009, bevel_res=3, taper_end=0.8, mat=mats["Mat_Hair_Chestnut"]
+    )
+    parts.append((moustache, "Head"))
+
     mouth = add_tube_curve(
         "Mouth_Smile",
-        [(-0.036, -0.146, 1.392), (-0.018, -0.154, 1.383), (0.0, -0.156, 1.381),
-         (0.018, -0.154, 1.383), (0.036, -0.146, 1.392)],
-        radius=0.0075, bevel_res=3, taper_end=0.85, mat=mats["Mat_Copper_Aged"]
+        [(-0.034, -0.151, 1.382), (-0.017, -0.157, 1.375), (0.0, -0.159, 1.374),
+         (0.017, -0.157, 1.375), (0.034, -0.151, 1.382)],
+        radius=0.0055, bevel_res=3, taper_end=0.85, mat=mats["Mat_Eye_Dark"]
     )
     parts.append((mouth, "Mouth"))
 
-    # 4. CUELLO
+    # 2. Cuello y remera verde de manga corta.
     neck = add_cylinder(
-        "Neck_Mesh", radius1=0.056, radius2=0.049, depth=0.11, segments=14,
+        "Neck_Mesh", radius1=0.056, radius2=0.049, depth=0.11, segments=16,
         location=(0, 0.005, 1.285), mat=mats["Mat_Skin_Warm"]
     )
     parts.append((neck, "Neck"))
 
-    # 5. TORSO, CAMISETA Y CHAQUETA RETROFUTURISTA AÑOS 80
-    # Camiseta interior crema visible en el pecho
     shirt = add_rounded_box(
-        "Inner_Shirt", size=(0.24, 0.17, 0.34), location=(0, -0.005, 1.07),
-        bevel_width=0.05, mat=mats["Mat_Cream_Frosting"]
+        "Birthday_GreenTee", size=(0.35, 0.205, 0.37), location=(0, 0.0, 1.065),
+        bevel_width=0.055, mat=mats["Mat_Birthday_Shirt_Green"]
     )
-    shirt_stripe = add_rounded_box(
-        "Shirt_RetroStripe", size=(0.14, 0.178, 0.04), location=(0, -0.008, 1.12),
-        bevel_width=0.01, mat=mats["Mat_Turquoise_Glow"]
+    collar = add_torus(
+        "Tee_Collar", major_radius=0.072, minor_radius=0.012, major_seg=18, minor_seg=8,
+        location=(0, -0.005, 1.252), scale=(1.08, 0.82, 1.0),
+        mat=mats["Mat_Birthday_Shirt_Green"]
     )
-    parts.extend([(shirt, "Chest"), (shirt_stripe, "Chest")])
-
-    # Cuerpo principal de la chaqueta naranja retro (abierta al frente)
-    jacket_back = add_rounded_box(
-        "Jacket_Back", size=(0.33, 0.17, 0.36), location=(0, 0.025, 1.075),
-        bevel_width=0.055, mat=mats["Mat_RetroOrange_Paint"]
+    hem = add_rounded_box(
+        "Tee_Hem", size=(0.325, 0.208, 0.035), location=(0, 0.0, 0.891),
+        bevel_width=0.012, mat=mats["Mat_Birthday_Shirt_Green"]
     )
-    parts.append((jacket_back, "Chest"))
+    parts.extend([(shirt, "Chest"), (collar, "Chest"), (hem, "Chest")])
 
     for side, sx in (("L", 1.0), ("R", -1.0)):
-        panel = add_rounded_box(
-            f"Jacket_FrontPanel_{side}", size=(0.115, 0.19, 0.355),
-            location=(sx * 0.11, -0.012, 1.072),
-            bevel_width=0.035, mat=mats["Mat_RetroOrange_Paint"]
+        sleeve = add_tube_curve(
+            f"Tee_Sleeve_{side}",
+            [(sx * 0.165, 0.0, 1.215), (sx * 0.245, 0.0, 1.165), (sx * 0.285, 0.0, 1.075)],
+            radius=0.067, bevel_res=4, taper_end=0.95, mat=mats["Mat_Birthday_Shirt_Green"]
         )
-        # Canesú superior azul marino años 80 en hombros
-        yoke = add_rounded_box(
-            f"Jacket_ShoulderYoke_{side}", size=(0.135, 0.20, 0.095),
-            location=(sx * 0.115, -0.005, 1.215),
-            bevel_width=0.028, mat=mats["Mat_DeepNavy_Metal"]
+        sleeve_cuff = add_torus(
+            f"Tee_Cuff_{side}", major_radius=0.053, minor_radius=0.009, major_seg=14, minor_seg=6,
+            location=(sx * 0.286, 0.0, 1.075), rotation=(0, sx * math.radians(-28), 0),
+            mat=mats["Mat_Birthday_Shirt_Green"]
         )
-        # Solapa y cremallera de latón
-        lapel = add_rounded_box(
-            f"Jacket_ZipperTrim_{side}", size=(0.018, 0.025, 0.33),
-            location=(sx * 0.055, -0.098, 1.07),
-            bevel_width=0.005, mat=mats["Mat_AntiqueGold_Brass"]
-        )
-        # Bolsillo lateral
-        pocket = add_rounded_box(
-            f"Jacket_Pocket_{side}", size=(0.072, 0.024, 0.075),
-            location=(sx * 0.125, -0.098, 0.965),
-            rotation=(0, 0, sx * math.radians(-6)),
-            bevel_width=0.008, mat=mats["Mat_DeepNavy_Metal"]
-        )
-        parts.extend([(panel, "Chest"), (yoke, "Chest"), (lapel, "Chest"), (pocket, "Chest")])
+        parts.extend([(sleeve, f"UpperArm.{side}"), (sleeve_cuff, f"UpperArm.{side}")])
 
-    # Cuello alto ochentero de la chaqueta
-    collar_back = add_torus(
-        "Jacket_Collar", major_radius=0.088, minor_radius=0.024, major_seg=18, minor_seg=10,
-        location=(0, 0.01, 1.255), scale=(1.1, 1.05, 1.35),
-        mat=mats["Mat_DeepNavy_Metal"]
+    # Estampado gráfico de reloj y estrella, plano sobre la tela (no es un pin).
+    logo_ring = add_torus(
+        "Birthday_Print_ClockRing", major_radius=0.047, minor_radius=0.0045,
+        major_seg=20, minor_seg=6, location=(0.045, -0.107, 1.115),
+        rotation=(math.radians(90), 0, 0), mat=mats["Mat_Cream_Frosting"]
     )
-    parts.append((collar_back, "Chest"))
+    logo_hand_a = add_tube_curve(
+        "Birthday_Print_ClockHandA",
+        [(0.045, -0.113, 1.115), (0.045, -0.114, 1.149)],
+        radius=0.004, bevel_res=3, taper_end=0.9, mat=mats["Mat_Cream_Frosting"]
+    )
+    logo_hand_b = add_tube_curve(
+        "Birthday_Print_ClockHandB",
+        [(0.045, -0.114, 1.115), (0.020, -0.114, 1.103)],
+        radius=0.004, bevel_res=3, taper_end=0.9, mat=mats["Mat_Cream_Frosting"]
+    )
+    logo_star = add_tube_curve(
+        "Birthday_Print_Star",
+        [(-0.055, -0.112, 1.147), (-0.045, -0.113, 1.126), (-0.065, -0.113, 1.134),
+         (-0.044, -0.113, 1.134), (-0.060, -0.112, 1.151)],
+        radius=0.0045, bevel_res=3, taper_end=0.85, mat=mats["Mat_AntiqueGold_Brass"]
+    )
+    parts.extend([(logo_ring, "Chest"), (logo_hand_a, "Chest"), (logo_hand_b, "Chest"), (logo_star, "Chest")])
 
-    # Insignia/pin especial de cumpleaños en la solapa izquierda
-    badge_rim = add_cylinder(
-        "Birthday_Badge_Rim", radius1=0.026, radius2=0.026, depth=0.012, segments=14,
-        location=(0.115, -0.106, 1.155), rotation=(math.radians(90), 0, 0),
-        mat=mats["Mat_AntiqueGold_Brass"]
-    )
-    badge_gem = add_uv_sphere(
-        "Birthday_Badge_Gem", radius=0.015, u_segments=10, v_segments=8,
-        location=(0.115, -0.112, 1.155), mat=mats["Mat_Turquoise_Glow"]
-    )
-    parts.extend([(badge_rim, "Chest"), (badge_gem, "Chest")])
-
-    # Cintura elástica, cinturón y pelvis
-    waist_rib = add_cylinder(
-        "Jacket_Waistband", radius1=0.148, radius2=0.156, depth=0.07, segments=18,
-        location=(0, 0.005, 0.885), mat=mats["Mat_DeepNavy_Metal"]
-    )
-    waist_rib.scale = (1.06, 0.78, 1.0)
-    belt = add_cylinder(
-        "Belt_Band", radius1=0.144, radius2=0.144, depth=0.036, segments=18,
-        location=(0, 0.004, 0.84), mat=mats["Mat_WarmWood_Dark"]
-    )
-    belt.scale = (1.05, 0.76, 1.0)
-    buckle = add_rounded_box(
-        "Belt_Buckle", size=(0.052, 0.024, 0.044), location=(0, -0.108, 0.84),
-        bevel_width=0.006, mat=mats["Mat_AntiqueGold_Brass"]
-    )
+    # Pelvis y cintura sin chaqueta; el pantalón queda claramente separado de la remera.
     pelvis = add_uv_sphere(
-        "Pelvis_Pants", radius=0.145, u_segments=16, v_segments=12,
-        scale=(1.05, 0.76, 0.68), location=(0, 0.005, 0.79),
-        mat=mats["Mat_Fabric_Navy"]
+        "Pelvis_Jeans", radius=0.15, u_segments=18, v_segments=12,
+        scale=(1.05, 0.80, 0.68), location=(0, 0.005, 0.79),
+        mat=mats["Mat_Jeans_LightBlue"]
     )
-    parts.extend([(waist_rib, "Spine"), (belt, "Hips"), (buckle, "Hips"), (pelvis, "Hips")])
+    waistband = add_rounded_box(
+        "Jeans_Waistband", size=(0.30, 0.19, 0.065), location=(0, 0.004, 0.855),
+        bevel_width=0.022, mat=mats["Mat_Jeans_LightBlue"]
+    )
+    fly = add_rounded_box(
+        "Jeans_FlySeam", size=(0.012, 0.012, 0.105), location=(0, -0.098, 0.795),
+        bevel_width=0.004, mat=mats["Mat_DeepNavy_Metal"]
+    )
+    parts.extend([(pelvis, "Hips"), (waistband, "Hips"), (fly, "Hips")])
 
-    # 6. BRAZOS Y MANOS CON PULGAR
+    # 3. Brazos adultos: manga corta verde, antebrazos descubiertos y manos.
     for side, sx in (("L", 1.0), ("R", -1.0)):
-        shoulder = add_uv_sphere(
-            f"Shoulder_{side}", radius=0.067, u_segments=12, v_segments=10,
-            location=(sx * 0.192, 0.0, 1.205), mat=mats["Mat_RetroOrange_Paint"]
-        )
         upper_arm = add_tube_curve(
-            f"Sleeve_Upper_{side}",
-            [(sx * 0.195, 0.0, 1.205), (sx * 0.27, 0.0, 1.105), (sx * 0.34, 0.0, 1.01)],
-            radius=0.053, bevel_res=5, taper_end=0.88, mat=mats["Mat_RetroOrange_Paint"]
+            f"UpperArm_Skin_{side}",
+            [(sx * 0.19, 0.0, 1.205), (sx * 0.27, 0.0, 1.10), (sx * 0.34, 0.0, 1.005)],
+            radius=0.047, bevel_res=5, taper_end=0.86, mat=mats["Mat_Skin_Warm"]
         )
         elbow = add_uv_sphere(
-            f"Elbow_{side}", radius=0.051, u_segments=12, v_segments=10,
-            location=(sx * 0.34, 0.0, 1.01), mat=mats["Mat_RetroOrange_Paint"]
+            f"Elbow_Skin_{side}", radius=0.043, u_segments=12, v_segments=10,
+            location=(sx * 0.34, 0.0, 1.005), mat=mats["Mat_Skin_Warm"]
         )
         fore_arm = add_tube_curve(
-            f"Sleeve_Fore_{side}",
-            [(sx * 0.34, 0.0, 1.01), (sx * 0.39, -0.01, 0.91), (sx * 0.432, -0.018, 0.835)],
-            radius=0.046, bevel_res=5, taper_end=0.84, mat=mats["Mat_RetroOrange_Paint"]
-        )
-        cuff = add_cylinder(
-            f"Sleeve_Cuff_{side}", radius1=0.042, radius2=0.039, depth=0.04, segments=14,
-            location=(sx * 0.436, -0.019, 0.822),
-            rotation=(0, sx * math.radians(-26), 0),
-            mat=mats["Mat_DeepNavy_Metal"]
+            f"Forearm_Skin_{side}",
+            [(sx * 0.34, 0.0, 1.005), (sx * 0.39, -0.01, 0.91), (sx * 0.432, -0.018, 0.835)],
+            radius=0.038, bevel_res=5, taper_end=0.78, mat=mats["Mat_Skin_Warm"]
         )
         palm = add_rounded_box(
             f"Hand_Palm_{side}", size=(0.048, 0.062, 0.072),
@@ -311,77 +287,60 @@ def model_protagonist_parts(mats):
             bevel_width=0.010, mat=mats["Mat_Skin_Warm"]
         )
         parts.extend([
-            (shoulder, f"UpperArm.{side}"),
             (upper_arm, f"UpperArm.{side}"),
             (elbow, f"ForeArm.{side}"),
             (fore_arm, f"ForeArm.{side}"),
-            (cuff, f"ForeArm.{side}"),
             (palm, f"Hand.{side}"),
             (fingers, f"Hand.{side}"),
             (thumb, f"Hand.{side}"),
         ])
 
-    # 7. PIERNAS Y CALZADO DEPORTIVO RETRO AÑOS 80
+    # 4. Jeans celestes de corte recto y zapatillas oscuras.
     for side, sx in (("L", 1.0), ("R", -1.0)):
         hip_joint = add_uv_sphere(
-            f"Pants_HipJoint_{side}", radius=0.073, u_segments=12, v_segments=10,
-            location=(sx * 0.106, 0.0, 0.775), mat=mats["Mat_Fabric_Navy"]
+            f"Jeans_HipJoint_{side}", radius=0.078, u_segments=14, v_segments=10,
+            location=(sx * 0.108, 0.0, 0.775), mat=mats["Mat_Jeans_LightBlue"]
         )
         thigh = add_cylinder(
-            f"Pants_Thigh_{side}", radius1=0.061, radius2=0.071, depth=0.34, segments=16,
-            location=(sx * 0.107, 0.0, 0.605), mat=mats["Mat_Fabric_Navy"]
+            f"Jeans_Thigh_{side}", radius1=0.077, radius2=0.085, depth=0.34, segments=18,
+            location=(sx * 0.108, 0.0, 0.605), mat=mats["Mat_Jeans_LightBlue"]
         )
         knee = add_uv_sphere(
-            f"Pants_Knee_{side}", radius=0.065, u_segments=12, v_segments=10,
-            location=(sx * 0.11, -0.004, 0.44), mat=mats["Mat_Fabric_Navy"]
+            f"Jeans_Knee_{side}", radius=0.077, u_segments=14, v_segments=10,
+            location=(sx * 0.11, -0.004, 0.44), mat=mats["Mat_Jeans_LightBlue"]
         )
         shin = add_cylinder(
-            f"Pants_Shin_{side}", radius1=0.051, radius2=0.058, depth=0.31, segments=16,
-            location=(sx * 0.11, 0.0, 0.28), mat=mats["Mat_Fabric_Navy"]
+            f"Jeans_Shin_{side}", radius1=0.067, radius2=0.077, depth=0.31, segments=18,
+            location=(sx * 0.11, 0.0, 0.28), mat=mats["Mat_Jeans_LightBlue"]
         )
-        pant_cuff = add_torus(
-            f"Pants_Hem_{side}", major_radius=0.052, minor_radius=0.014, major_seg=16, minor_seg=8,
-            location=(sx * 0.11, 0.0, 0.135), mat=mats["Mat_DeepNavy_Metal"]
+        cuff = add_torus(
+            f"Jeans_Hem_{side}", major_radius=0.066, minor_radius=0.009, major_seg=16, minor_seg=6,
+            location=(sx * 0.11, 0.0, 0.135), mat=mats["Mat_Jeans_LightBlue"]
         )
 
-        # Zapatilla retro: suela crema, cuerpo naranja/azul, puntera crema, lengüeta y detalle turquesa
         shoe_sole = add_rounded_box(
-            f"Shoe_Sole_{side}", size=(0.108, 0.235, 0.036),
-            location=(sx * 0.11, -0.048, 0.018),
-            bevel_width=0.012, mat=mats["Mat_Cream_Frosting"]
+            f"Shoe_Sole_{side}", size=(0.112, 0.23, 0.034),
+            location=(sx * 0.11, -0.048, 0.018), bevel_width=0.012,
+            mat=mats["Mat_Sneaker_Dark"]
         )
         shoe_body = add_rounded_box(
-            f"Shoe_Body_{side}", size=(0.100, 0.195, 0.072),
-            location=(sx * 0.11, -0.036, 0.065),
-            bevel_width=0.022, mat=mats["Mat_RetroOrange_Paint"]
-        )
-        shoe_toe = add_uv_sphere(
-            f"Shoe_ToeCap_{side}", radius=0.050, u_segments=14, v_segments=10,
-            scale=(0.98, 1.25, 0.68), location=(sx * 0.11, -0.118, 0.048),
-            mat=mats["Mat_Cream_Frosting"]
+            f"Shoe_Body_{side}", size=(0.102, 0.195, 0.070),
+            location=(sx * 0.11, -0.036, 0.064), bevel_width=0.022,
+            mat=mats["Mat_Sneaker_Dark"]
         )
         shoe_collar = add_cylinder(
             f"Shoe_Ankle_{side}", radius1=0.048, radius2=0.050, depth=0.055, segments=14,
-            location=(sx * 0.11, 0.002, 0.108), mat=mats["Mat_DeepNavy_Metal"]
+            location=(sx * 0.11, 0.002, 0.108), mat=mats["Mat_Sneaker_Dark"]
         )
-        shoe_stripe = add_rounded_box(
-            f"Shoe_NeonStripe_{side}", size=(0.105, 0.075, 0.020),
-            location=(sx * 0.11, -0.038, 0.068),
-            rotation=(math.radians(14), 0, 0),
-            bevel_width=0.004, mat=mats["Mat_Turquoise_Glow"]
-        )
-
         parts.extend([
             (hip_joint, f"Thigh.{side}"),
             (thigh, f"Thigh.{side}"),
             (knee, f"Shin.{side}"),
             (shin, f"Shin.{side}"),
-            (pant_cuff, f"Shin.{side}"),
+            (cuff, f"Shin.{side}"),
             (shoe_sole, f"Foot.{side}"),
             (shoe_body, f"Foot.{side}"),
-            (shoe_toe, f"Foot.{side}"),
             (shoe_collar, f"Foot.{side}"),
-            (shoe_stripe, f"Foot.{side}"),
         ])
 
     return parts
@@ -511,6 +470,7 @@ def animate_protagonist(arm_obj):
 
 def build_protagonist_asset(export_files=True):
     mats = ensure_material_library()
+    mats.update(ensure_character_materials())
     arm_obj = create_protagonist_armature()
     parts = model_protagonist_parts(mats)
     mesh_obj = bind_rigid_parts_to_bones(arm_obj, parts, "Protagonist_Mesh")

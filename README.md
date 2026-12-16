@@ -58,13 +58,16 @@ d:\cumpleanacho\
 │   ├── project_config.json                # Configuración central de escala, paleta y presupuestos
 │   ├── materials_library.json             # Especificación de los 24 materiales artesanales
 │   └── optimization_report.json           # Auditoría de peso, triángulos y draw calls
+├── docs\
+│   └── arquitectura-y-redisenio.md         # Auditoría y decisiones del rediseño
 ├── blender\
-│   ├── files\                             # 10 Proyectos Blender (.blend) 100% editables
+│   ├── files\                             # Proyectos Blender (.blend) 100% editables
 │   │   ├── base_materials.blend           # Biblioteca base de materiales y paleta
-│   │   ├── protagonist.blend              # Protagonista + rig + 5 animaciones NLA
+│   │   ├── protagonist.blend              # Cumpleañero + rig + 5 animaciones NLA
+│   │   ├── woman_temporal.blend           # Compañera temporal + rig + 7 animaciones NLA
 │   │   ├── visitor_future.blend           # Personaje A: Visitante del futuro
-│   │   ├── impossible_inventor.blend      # Personaje B: Inventor imposible
-│   │   ├── time_guardian.blend            # Personaje C: Guardián del tiempo
+│   │   ├── impossible_inventor.blend      # Asset legacy, no aparece en el recorrido
+│   │   ├── time_guardian.blend            # Asset legacy, no aparece en el recorrido
 │   │   ├── props_library.blend            # Máquina del tiempo, taller, interactivos y torta
 │   │   ├── scene1_birthday.blend          # Escenario 1: El cumpleaños
 │   │   ├── scene2_dimension.blend         # Escenario 2: Dimensión desconocida
@@ -76,7 +79,8 @@ d:\cumpleanacho\
 │   │   ├── stage2_protagonist.py
 │   │   ├── stage3_char_visitor.py
 │   │   ├── stage3_char_inventor.py
-│   │   ├── stage3_char_guardian.py
+│   │   ├── stage3_char_guardian.py         # Fuente legacy, no se carga en el juego
+│   │   ├── stage3_char_temporal_companion.py
 │   │   ├── stage4_props.py
 │   │   ├── stage5_scenes.py
 │   │   ├── stage6_animations.py
@@ -95,7 +99,7 @@ d:\cumpleanacho\
     │   ├── audioManager.js
     │   └── uiController.js
     ├── vendor\                            # Three.js r160 + GLTFLoader locales (0 CDN externos)
-    └── assets\models\                     # Modelos y escenarios exportados en .glb (2.87 MB runtime)
+    └── assets\models\                     # Modelos y escenarios exportados en .glb (2.71 MB runtime)
 ```
 
 ---
@@ -108,11 +112,13 @@ Podés abrir cualquiera de los archivos `.blend` en `blender/files/` directament
 D:\BLENDER\blender.exe --background --python blender/scripts/build_all.py
 ```
 
-Para ejecutar la suite completa de control de calidad (117 validaciones automáticas):
+Para ejecutar la suite integral de control de calidad:
 
 ```powershell
 python blender/scripts/stage10_qa_verifier.py
 ```
+
+Las 10 capturas de los modelos y del recorrido validado están indexadas en `docs/capturas/README.md`.
 
 ---
 
