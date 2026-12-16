@@ -121,6 +121,6 @@ python blender/scripts/stage10_qa_verifier.py
 La carpeta `game/` es **100% estática y autónoma** (incluye Three.js local en `game/vendor/`, modelos `.glb` optimizados y audio Web Audio procedural sin archivos MP3 externos).
 
 - **Netlify / Cloudflare Pages**: arrastrá y soltá la carpeta `game/` directamente en Netlify Drop o configurá `Publish directory: game` (sin comando de build).
-- **Vercel**: ejecutá `npx vercel game --prod` o seleccioná `Root Directory: game` con `Framework Preset: Other`.
+- **Vercel**: el repo incluye `vercel.json` en la raíz, que sirve `game/` como sitio raíz mediante rewrites. Solo con importar el repositorio en Vercel (sin build command) alcanza; también funciona `npx vercel game --prod` o `Root Directory: game` con `Framework Preset: Other`.
 - **GitHub Pages**: subí el contenido de `game/` a la rama `gh-pages` (o configurá GitHub Actions para desplegar `./game`) y activá GitHub Pages en `Settings -> Pages`.
 - **itch.io (HTML5 Game)**: comprimí el contenido interno de `game/` en un archivo `.zip` (de modo que `index.html` quede en la raíz del `.zip`), subilo como proyecto `HTML` y activá *This file will be played in the browser* + *Mobile friendly*.
