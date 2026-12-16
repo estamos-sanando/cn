@@ -7,8 +7,8 @@
     "scene_count": 4,
     "language": "es"
   },
-  "customizable": {
-    "protagonist_name": "Nacho",
+  "fixed_content": {
+    "protagonist_name": "NACHO",
     "dedication_message": "¡Feliz cumpleaños! Que nunca te falten ideas, aventuras ni motivos para sorprenderte.",
     "subtitle": "Una pequeña odisea temporal hecha a mano"
   },
