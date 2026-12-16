@@ -23,7 +23,7 @@ export class AudioManager {
         wave: "sine",
         notes: [220.0, 277.18, 329.63, 415.3, 493.88, 415.3, 329.63, 261.63],
       },
-      inventor_workshop: {
+      time_workshop: {
         tempoMs: 310,
         wave: "triangle",
         notes: [293.66, 369.99, 440.0, 523.25, 440.0, 369.99, 329.63, 440.0],
@@ -77,7 +77,7 @@ export class AudioManager {
       const freq = p.notes[this.stepIndex % p.notes.length];
       this.stepIndex++;
       this._playTone(freq, 0.34, p.wave, 0.14);
-      if (this.currentMood === "inventor_workshop" && this.stepIndex % 2 === 0) {
+      if (this.currentMood === "time_workshop" && this.stepIndex % 2 === 0) {
         // Sutil tic-tac de relojería artesanal
         this._playTone(1180, 0.03, "sine", 0.035);
       }

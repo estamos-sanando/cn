@@ -6,11 +6,13 @@ import * as THREE from "three";
 import { GLTFLoader } from "../vendor/loaders/GLTFLoader.js";
 import { CharacterAnimator, SceneClipController, TweenQueue } from "./animationDirector.js";
 
+// Evita que el protagonista quede recortado por el borde izquierdo en pantallas 16:10 y móviles.
+const PROTAGONIST_SAFE_MIN_X = -1.0;
+
 const MODEL_PATHS = {
   protagonist: "./assets/models/protagonist.glb",
   visitor: "./assets/models/visitor_future.glb",
-  inventor: "./assets/models/impossible_inventor.glb",
-  guardian: "./assets/models/time_guardian.glb",
+  companion: "./assets/models/woman_temporal.glb",
   scene1: "./assets/models/scene1_birthday.glb",
   scene2: "./assets/models/scene2_dimension.glb",
   scene3: "./assets/models/scene3_workshop.glb",
@@ -219,7 +221,7 @@ export class SceneManager {
             }
           });
           this.cache.set(key, gltf);
-          if (["protagonist", "visitor", "inventor", "guardian"].includes(key)) {
+          if (["protagonist", "visitor", "companion"].includes(key)) {
             this.charAnimators.set(key, new CharacterAnimator(gltf.scene, gltf.animations));
           }
           resolve(gltf);
@@ -257,7 +259,7 @@ export class SceneManager {
   }
 
   preloadRemainingAssets() {
-    const bgKeys = ["scene2", "visitor", "scene3", "inventor", "scene4", "guardian"];
+    const bgKeys = ["scene2", "visitor", "companion", "scene3", "scene4"];
     (async () => {
       for (const k of bgKeys) {
         try {
@@ -326,6 +328,9 @@ export class SceneManager {
     }
 
     this.stageGroup.add(charObj);
+    if (charKey === "protagonist") {
+      charObj.position.x = Math.max(charObj.position.x, PROTAGONIST_SAFE_MIN_X);
+    }
     if (lookAtPos) {
       charObj.lookAt(lookAtPos[0], charObj.position.y, lookAtPos[2]);
     }
@@ -464,6 +469,7 @@ export class SceneManager {
       this.loadAsset("scene2"),
       this.loadAsset("protagonist"),
       this.loadAsset("visitor"),
+      this.loadAsset("companion"),
     ]);
     this._clearStage();
     this.currentSceneId = 2;
@@ -502,6 +508,22 @@ export class SceneManager {
     });
     visitor.position.y = 0.05;
 
+    // La compañera humana recibe a Nacho de frente en este paréntesis temporal.
+    const companion = this._placeCharacter(
+      "companion",
+      envGltf.scene,
+      "Spawn_Companion",
+      [0.95, 0, -0.55],
+      [prot.position.x, 0, prot.position.z]
+    );
+    const companionAnim = this.charAnimators.get("companion");
+    companionAnim.play("Wave", {
+      loop: false,
+      fadeDuration: 0.18,
+      onFinished: () => companionAnim.play("Gesture_Talk", { loop: true, fadeDuration: 0.3 }),
+    });
+    companion.position.y = 0.02;
+
     // Configurar Pieza Temporal interactiva
     const pieceObj = envGltf.scene.getObjectByName("Interactive_TemporalPiece");
     if (pieceObj) {
@@ -514,6 +536,12 @@ export class SceneManager {
           onFinished: () => protAnim.play("Celebrate", { loop: true, fadeDuration: 0.25 }),
         });
         visAnim.play("Gesture_Talk", { loop: true, fadeDuration: 0.2 });
+        companion.lookAt(prot.position.x, companion.position.y, prot.position.z);
+        companionAnim.play("Interact", {
+          loop: false,
+          fadeDuration: 0.15,
+          onFinished: () => companionAnim.play("Idle", { loop: true, fadeDuration: 0.25 }),
+        });
         this.activeSceneClips.stopClip("TP_IdleFloat");
         this.activeSceneClips.playClip("TP_Collect", {
           loop: false,
@@ -535,7 +563,7 @@ export class SceneManager {
     await Promise.all([
       this.loadAsset("scene3"),
       this.loadAsset("protagonist"),
-      this.loadAsset("inventor"),
+      this.loadAsset("companion"),
     ]);
     this._clearStage();
     this.currentSceneId = 3;
@@ -554,14 +582,13 @@ export class SceneManager {
     const protAnim = this.charAnimators.get("protagonist");
     protAnim.play("Idle", { loop: true, fadeDuration: 0.2 });
 
-    const inv = this._placeCharacter("inventor", envGltf.scene, "Spawn_Inventor", [1.15, 0, -0.55], [-0.3, 0, 1.8]);
-    const invAnim = this.charAnimators.get("inventor");
-    invAnim.play("Gesture_React", {
-      loop: false,
-      fadeDuration: 0.15,
-      onFinished: () => invAnim.play("Idle_Tinker", { loop: true, fadeDuration: 0.35 }),
+    const companion = this._placeCharacter("companion", envGltf.scene, "Spawn_Companion", [1.15, 0, -0.55], [-0.3, 0, 1.8]);
+    const companionAnim = this.charAnimators.get("companion");
+    companionAnim.play("Gesture_Talk", {
+      loop: true,
+      fadeDuration: 0.2,
     });
-    inv.position.y = 0.02;
+    companion.position.y = 0.02;
 
     const btnObj = envGltf.scene.getObjectByName("Interactive_ActivationButton");
     if (btnObj) {
@@ -573,7 +600,12 @@ export class SceneManager {
           fadeDuration: 0.15,
           onFinished: () => protAnim.play("Surprise", { loop: false, fadeDuration: 0.2 }),
         });
-        invAnim.play("Gesture_React", { loop: true, fadeDuration: 0.18, timeScale: 1.25 });
+        companion.lookAt(btnObj.position.x, companion.position.y, btnObj.position.z);
+        companionAnim.play("Point", {
+          loop: false,
+          fadeDuration: 0.18,
+          onFinished: () => companionAnim.play("Gesture_Talk", { loop: true, fadeDuration: 0.25 }),
+        });
 
         for (let i = 0; i < 4; i++) {
           this.activeSceneClips.setClipSpeed(`S3_GearSpin_${i}`, 3.4);
@@ -599,7 +631,6 @@ export class SceneManager {
     await Promise.all([
       this.loadAsset("scene4"),
       this.loadAsset("protagonist"),
-      this.loadAsset("guardian"),
     ]);
     this._clearStage();
     this.currentSceneId = 4;
@@ -624,23 +655,7 @@ export class SceneManager {
       onFinished: () => protAnim.play("Celebrate", { loop: true, fadeDuration: 0.25 }),
     });
 
-    // Guardián del tiempo aparece majestuosamente y realiza el gesto final de bendición
-    const guard = this._placeCharacter("guardian", envGltf.scene, "Spawn_Guardian", [1.45, 0.08, -1.35], [-0.3, 0.08, 2.5]);
-    const guardAnim = this.charAnimators.get("guardian");
-    guardAnim.play("Appear", {
-      loop: false,
-      fadeDuration: 0.1,
-      onFinished: () => {
-        guardAnim.play("Final_Blessing", {
-          loop: false,
-          fadeDuration: 0.3,
-          onFinished: () => guardAnim.play("Idle_Mystic", { loop: true, fadeDuration: 0.4 }),
-        });
-      },
-    });
-    guard.position.y = 0.08;
-
-    // Mostrar dedicatoria final tras disfrutar del diálogo del Guardián y la aparición de la torta
+    // El protagonista reaparece en el cuarto original; la escena recupera la fiesta.
     this.tweens.add({
       duration: 5.2,
       onUpdate: (t) => {

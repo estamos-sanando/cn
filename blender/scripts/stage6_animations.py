@@ -192,7 +192,7 @@ def animate_scene2(refs):
 
 
 # =========================================================================
-# ANIMACIONES ESCENARIO 3 — TALLER DEL INVENTOR
+# ANIMACIONES ESCENARIO 3 — TALLER DEL TIEMPO
 # =========================================================================
 
 def animate_scene3(refs):

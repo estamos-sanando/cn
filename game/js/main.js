@@ -138,7 +138,7 @@ class BirthdayTimeGame {
   }
 
   async runScene3() {
-    this.audio.setMood("inventor_workshop");
+    this.audio.setMood("time_workshop");
     const sc = GAME_CONFIG.scenes[3];
 
     await this.sceneManager.enterScene3(() => {

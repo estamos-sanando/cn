@@ -68,32 +68,30 @@ d:\cumpleanacho\
 12. `Mat_Skin_Warm` / `Mat_Alien_TealSkin` / `Mat_Fabric_Navy` / `Mat_Fabric_Coat` / `Mat_Cake_Frosting` / `Mat_Stone_Dimension` (materiales específicos de personajes, terreno y repostería)
 
 ### Etapa 2 — Protagonista (`protagonist.blend` / `protagonist.glb`)
-- **Geometría individual modelada**: cabeza esculpida/subdividida, cabello estilizado por mechones, cuello, torso con chaqueta retro años 80 (naranja/azul noche), camiseta interior y cuello/solapas, brazos articulados, manos simplificadas con pulgar definido, pantalones, calzado deportivo retro con suela y lengüeta, ojos expresivos con iris/pupila/brillo, cejas móviles, nariz estilizada y boca con sonrisa cálida + pin/insignia de cumpleaños.
+- **Geometría individual modelada**: cumpleañero adulto de cabeza rapada, barba y bigote cortos, remera verde con estampado festivo, jeans celestes y zapatillas oscuras; ojos, cejas y sonrisa articulados.
 - **Rig Armature**: columna, cabeza, hombros/brazos/antebrazos/manos, caderas/muslos/piernas/pies, cejas/mandíbula.
 - **Animaciones (5 clips NLA)**: `Idle`, `Walk`, `ArmsMove`, `Surprise`, `Celebrate`.
 
 ### Etapa 3 — Personajes Secundarios
-1. **Personaje A — Visitante del futuro** (`visitor_future.blend` / `visitor_future.glb`):
+1. **Visitante/robot azul del futuro** (`visitor_future.blend` / `visitor_future.glb`), conservado sin cambios:
    - Cabeza bulbosa estilizada con antenas luminosas, cuerpo compacto con traje espacial artesanal dorado/turquesa, grandes ojos expresivos con párpados para parpadeo, brazos flotantes/articulados, piernas cortas, mochila/núcleo dorsal.
-   - Animaciones: `Idle_Float`, `Blink_Gesture` (flotar, parpadear y gesticular).
-2. **Personaje B — Inventor imposible** (`impossible_inventor.blend` / `impossible_inventor.glb`):
-   - Cabeza alargada expresiva, bigote y cabello alborotado blanco/plateado, gafas de relojero multi-lente en la frente, camisa, chaleco, abrigo largo de inventor con faldones y cinturón de herramientas, llave cronométrica en bolsillo/mano, botas, ojos/cejas/nariz/boca.
-   - Animaciones: `Idle_Tinker`, `Gesture_React` (gesticular y reaccionar).
-3. **Personaje C — Guardián del tiempo** (`time_guardian.blend` / `time_guardian.glb`):
-   - Silueta alta y etérea sin piernas convencionales (túnica astral flotante en capas azul noche/violeta), máscara/rostro místico dorado con ojos luminosos, hombreras de reloj solar, halo/astrolabio giratorio tras la espalda, manos rituales y ornamentos rúnicos flotantes.
-   - Animaciones: `Appear`, `Idle_Mystic`, `Final_Blessing` (aparición, movimiento suave y gesto final).
+   - Animaciones: `Idle_Float`, `Gesture_Talk` (flotar y gesticular).
+2. **Compañera temporal** (`woman_temporal.blend` / `woman_temporal.glb`):
+   - Cabello oscuro recogido, blusa beige sin mangas y jeans azules anchos; rig humano articulado y expresiones por cejas.
+   - Animaciones: `Idle`, `Walk`, `Wave`, `Gesture_Talk`, `Point`, `Surprise`, `Interact`.
+3. Los assets Blender del inventor y guardián se conservan como fuentes legacy; no se cargan ni aparecen en el recorrido actual.
 
 ### Etapa 4 — Objetos y Biblioteca de Props (`props_library.blend` + `.glb`)
 - **Máquina del tiempo**: chasis octogonal de madera y acero azul, arco/pórtico de latón, panel frontal inclinado, 3 relojes analógicos con agujas, indicadores luminosos, hilera de botones cromados/naranjas, 2 palancas con pomo esférico, faros/bulbos superiores, par de bobinas Tesla laterales con anillos turquesa y anillo de portal central con vórtice interior.
 - **Objetos interactivos**: pieza temporal (núcleo crono-cristal engarzado en anillos de latón), artefacto de activación (pedestal con gran botón mecánico naranja, bobina y medidor), engranajes dentados (3 tamaños), cristales temporales facetados, pequeños mecanismos de relojería.
-- **Taller del inventor**: mesa robusta de carpintero/relojero, estanterías altas de madera y hierro, herramientas (llave inglesa, destornillador, martillo de latón, pinzas), relojes de pared y de mesa, engranajes colgantes, frascos de vidrio con esencia luminosa, libros encuadernados apilados, lámparas articuladas cálidas y mazos de cables trenzados.
+- **Taller del tiempo**: mesa robusta de carpintero/relojero, estanterías altas de madera y hierro, herramientas, relojes, engranajes, frascos luminosos, libros, lámparas cálidas y cables trenzados.
 - **Escena final**: torta de cumpleaños de dos pisos con glaseado crema y decoración naranja/turquesa, plato/pedestal dorado, velas encendidas con llama cálida, piezas geométricas 3D de confeti multicolor y decoración festiva (guirnaldas de banderines, globos estilizados y cajas de regalo).
 
 ### Etapa 5 y 6 — Los Cuatro Escenarios + Animaciones de Escena
 1. **Escenario 1 — El cumpleaños** (`scene1_birthday.blend` / `.glb`): salón/ático cálido de madera y paredes azul noche, alfombra tejida, guirnaldas y regalos discretos, lámparas cálidas y la Máquina del Tiempo apareciendo/activando luces y portal.
 2. **Escenario 2 — Dimensión desconocida** (`scene2_dimension.blend` / `.glb`): isla flotante violeta/azul noche, formaciones rocosas facetadas, flora alienígena curva, hongos bioluminiscentes turquesa/naranja, rocas/anillos flotantes animados, portal dimensional activo y la **Pieza Temporal** interactiva levitando.
-3. **Escenario 3 — Taller del inventor** (`scene3_workshop.blend` / `.glb`): taller circular repleto de estanterías, mesa de trabajo, relojes gigantes con péndulos y engranajes giratorios, frascos brillantes, lámparas cálidas, cables conectados a la máquina/conducto y el **Artefacto de Activación** central con su botón interactivo.
-4. **Escenario 4 — Regreso** (`scene4_return.blend` / `.glb`): plataforma festiva iluminada con guirnaldas luminosas, máquina del tiempo estabilizada en modo celebración, mesa central con torta, plato, velas parpadeantes, regalos, globos y lluvia de confeti 3D animado.
+3. **Escenario 3 — Taller del tiempo** (`scene3_workshop.blend` / `.glb`): conserva estanterías, mesa, relojes, engranajes, frascos, lámparas y el **Artefacto de Activación** interactivo; la compañera orienta al protagonista.
+4. **Escenario 4 — Regreso** (`scene4_return.blend` / `.glb`): vuelve al mismo salón de cumpleaños de la escena 1; se suman mesa con torta, velas y confeti 3D animado.
 
 ---
 
