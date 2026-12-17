@@ -26,6 +26,11 @@ class GameHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         ".gltf": "model/gltf+json",
         ".png": "image/png",
         ".svg": "image/svg+xml",
+        ".mp3": "audio/mpeg",
+        ".wav": "audio/wav",
+        ".ogg": "audio/ogg",
+        ".m4a": "audio/mp4",
+        ".aac": "audio/aac",
     }
 
     def __init__(self, *args, **kwargs):

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Un cumpleaños fuera del tiempo</title>
-  <meta name="description" content="Una aventura interactiva 3D retrofuturista de cumpleaños construida con Blender y Three.js." />
+  <meta name="description" content="Un juego 3D retrofuturista de cumpleaños para NACHO, construido con Blender y Three.js." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230E162B' stroke='%23E5B44B' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%231FE0C8' stroke-width='4'/%3E%3Cpath d='M32 18v15l10 6' stroke='%23F26A2E' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/styles.css" />
   <script type="importmap">
@@ -42,29 +42,16 @@
   <!-- Pantalla de Inicio -->
   <section id="start-screen" class="hidden" aria-labelledby="welcome-heading">
     <div class="card-craft">
-      <span class="eyebrow-tag">Experiencia 3D Interactiva</span>
+      <span class="eyebrow-tag">Juego 3D Interactivo</span>
       <h1 id="welcome-heading" class="game-title">UN CUMPLEAÑOS FUERA DEL TIEMPO</h1>
       <p class="game-subtitle">
-        Una pequeña odisea temporal para <span id="start-hero-name" class="hero-chip">Nacho</span>.
+        Un juego de cumpleaños para <span id="start-hero-name" class="hero-chip">NACHO</span>.
       </p>
 
       <div>
         <button id="btn-start-game" type="button" class="btn-retro">
           COMENZAR AVENTURA
         </button>
-      </div>
-
-      <div>
-        <button id="btn-toggle-customize" type="button" class="customize-toggle" aria-expanded="false">
-          ✎ Personalizar nombre y dedicatoria
-        </button>
-      </div>
-
-      <div id="customize-panel" class="customize-box hidden">
-        <label for="custom-name-input">Nombre del protagonista</label>
-        <input id="custom-name-input" type="text" maxlength="40" autocomplete="off" />
-        <label for="custom-dedication-input">Dedicatoria final</label>
-        <textarea id="custom-dedication-input" rows="2" maxlength="220"></textarea>
       </div>
     </div>
   </section>
@@ -86,6 +73,54 @@
       INICIAR VIAJE
     </button>
   </section>
+
+  <!-- Ventana del mensaje secreto: contraseña -->
+  <div id="password-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="password-title">
+    <div class="card-craft mystery-card">
+      <span class="eyebrow-tag golden">Señal temporal detectada</span>
+      <h2 id="password-title" class="game-title mystery-title">UN MENSAJE PARA VOS</h2>
+      <p id="password-subtitle" class="game-subtitle">Hay algo esperando del otro lado del tiempo</p>
+      <p id="password-instruction" class="password-instruction">
+        Escribí la contraseña para desbloquear el mensaje
+      </p>
+      <form id="password-form" autocomplete="off" novalidate>
+        <label class="sr-only" for="password-input">Contraseña del mensaje</label>
+        <input
+          id="password-input"
+          type="password"
+          name="mensaje-password"
+          maxlength="40"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="••••••"
+        />
+        <p id="password-feedback" class="password-feedback" role="status" aria-live="polite"></p>
+        <div class="password-actions">
+          <button id="btn-password-submit" type="submit" class="btn-retro">DESBLOQUEAR</button>
+          <button id="btn-password-cancel" type="button" class="btn-ghost">CANCELAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reproductor del mensaje personal -->
+  <aside id="message-player" class="hidden" role="status" aria-live="polite">
+    <div class="message-player-head">
+      <span class="message-sun-icon" aria-hidden="true">☀</span>
+      <span id="message-player-status">REPRODUCIENDO MENSAJE...</span>
+    </div>
+    <div class="message-progress-track" aria-hidden="true">
+      <div id="message-progress-fill" class="message-progress-fill"></div>
+    </div>
+    <p id="message-player-detail" class="message-player-detail"></p>
+    <button id="btn-message-skip" type="button" class="btn-ghost hidden">
+      CONTINUAR (MODO DESARROLLO)
+    </button>
+  </aside>
+
+  <!-- Destello dorado del regreso -->
+  <div id="solar-flash" class="hidden" aria-hidden="true"></div>
 
   <!-- Transición Dimensional -->
   <div id="warp-transition" class="hidden" aria-hidden="true"></div>

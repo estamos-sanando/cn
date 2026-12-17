@@ -21,7 +21,7 @@ d:\cumpleanacho\
 │   └── renders\                     # Renders PNG de verificación visual por etapa
 ├── game\                            # Videojuego web Three.js completo y publicable
 │   ├── index.html
-│   ├── config.js                    # Nombre del protagonista y dedicatoria editables
+│   ├── config.js                    # Protagonista fijo NACHO y dedicatoria fija
 │   ├── css\styles.css
 │   ├── js\                          # Módulos ES6 (escenas, animaciones, audio WebAudio, UI)
 │   ├── vendor\                      # Three.js + GLTFLoader locales

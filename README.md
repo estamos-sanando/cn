@@ -1,6 +1,6 @@
 # UN CUMPLEAÑOS FUERA DEL TIEMPO
 
-Videojuego web 3D interactivo de fantasía retrofuturista artesanal inspirado en las aventuras temporales de los años 80, producido íntegramente desde cero con **Blender 5.2 LTS (Python)** y **Three.js (ES Modules)**.
+Videojuego web 3D interactivo de fantasía retrofuturista artesanal inspirado en las aventuras temporales de los años 80, creado como regalo de cumpleaños para **NACHO** y producido íntegramente desde cero con **Blender 5.2 LTS (Python)** y **Three.js (ES Modules)**.
 
 ---
 
@@ -20,30 +20,40 @@ Luego abrí en cualquier navegador (computadora o celular en la misma red):
 
 ---
 
-## 2. Cómo Cambiar el Nombre del Protagonista y la Dedicatoria
+## 2. Un Juego Fijo para NACHO
 
-Tenés **tres formas** de personalizar el nombre y el mensaje final:
+Este es un regalo cerrado: el protagonista es siempre **NACHO** y la dedicatoria final está fijada en `game/config.js`. No hay panel para cambiar el nombre ni la dedicatoria, y tampoco se aceptan parámetros `?nombre` o `?dedicatoria`.
 
-### Opción A — Archivo de configuración (`game/config.js`)
-Abrí `game/config.js` y editá los campos:
+El nombre aparece en la pantalla de inicio, en los diálogos y en el cierre final.
 
-```javascript
-protagonistName: (params.get("nombre") || "Nacho").trim(),
-dedicationMessage: (
-  params.get("dedicatoria") ||
-  "¡Feliz cumpleaños! Que nunca te falten ideas, aventuras ni motivos para sorprenderte."
-).trim(),
-```
+---
 
-### Opción B — Parámetros directos en la URL (ideal para compartir enlace)
-Podés enviar un enlace personalizado sin tocar código:
+## 2.1 El Mensaje Secreto del Sol
+
+El recorrido nuevo es **cumpleaños → dimensión desconocida → regreso a la fiesta** (3 etapas en el HUD):
+
+1. El protagonista viaja al paréntesis temporal.
+2. La compañera señala un sol 3D; al tocarlo se abre **UN MENSAJE PARA VOS**.
+3. La contraseña es `solazo` (se valida sin distinguir mayúsculas/minúsculas y recortando espacios).
+4. Al desbloquearla se reproduce el **audio personal real** y, al terminar, el sol habilita el regreso.
+
+El audio **no se genera ni se reemplaza**: tiene que ser un archivo real. Copialo en:
 
 ```text
-https://tu-dominio.com/?nombre=Nacho&dedicatoria=%C2%A1Feliz+cumplea%C3%B1os!+Por+mil+viajes+m%C3%A1s.
+game/assets/audio/mensaje_personal/mensaje.mp3   (o .wav / .ogg)
 ```
 
-### Opción C — Desde la pantalla de inicio del juego
-Pulsá **«✎ Personalizar nombre y dedicatoria»** antes de presionar **COMENZAR AVENTURA**.
+El archivo entregado ya está integrado y se normalizó a **-16 LUFS** (mismo contenido, sin TTS ni audio de reemplazo) para que la voz se escuche al nivel de una llamada. El reproductor se desbloquea en el mismo toque de la contraseña, así Safari/iOS no bloquea el inicio diferido. Si lo probás en iPhone, el interruptor de silencio del costado silencia el audio del navegador: ponelo en modo timbre y subí el volumen del dispositivo.
+
+También podés fijar una ruta exacta en `game/config.js`:
+
+```javascript
+secretMessage: {
+  audioFile: "./assets/audio/mensaje_personal/mensaje.mp3",
+}
+```
+
+Si el archivo todavía no está, el juego **no marca el mensaje como reproducido** y solo en desarrollo muestra `CONTENIDO PENDIENTE` con la opción de continuar sin audio. En producción ese aviso no aparece.
 
 ---
 
@@ -65,13 +75,13 @@ d:\cumpleanacho\
 │   │   ├── base_materials.blend           # Biblioteca base de materiales y paleta
 │   │   ├── protagonist.blend              # Cumpleañero + rig + 5 animaciones NLA
 │   │   ├── woman_temporal.blend           # Compañera temporal + rig + 7 animaciones NLA
-│   │   ├── visitor_future.blend           # Personaje A: Visitante del futuro
-│   │   ├── impossible_inventor.blend      # Asset legacy, no aparece en el recorrido
+│   │   ├── visitor_future.blend           # Asset legacy sin uso en el recorrido nuevo
+│   │   ├── impossible_inventor.blend      # Doc Brown reutilizado en la escena de regreso
 │   │   ├── time_guardian.blend            # Asset legacy, no aparece en el recorrido
 │   │   ├── props_library.blend            # Máquina del tiempo, taller, interactivos y torta
 │   │   ├── scene1_birthday.blend          # Escenario 1: El cumpleaños
 │   │   ├── scene2_dimension.blend         # Escenario 2: Dimensión desconocida
-│   │   ├── scene3_workshop.blend          # Escenario 3: Taller del inventor
+│   │   ├── scene3_workshop.blend          # Escenario 3 legacy: Taller del inventor
 │   │   └── scene4_return.blend            # Escenario 4: Regreso y celebración
 │   ├── scripts\                           # Scripts Python reproducibles para Blender 5.2 LTS
 │   │   ├── common_utils.py
@@ -97,6 +107,9 @@ d:\cumpleanacho\
     │   ├── sceneManager.js
     │   ├── animationDirector.js
     │   ├── audioManager.js
+    │   ├── solarMessage.js
+    │   ├── messageQuest.js
+    │   ├── messageAudio.js
     │   └── uiController.js
     ├── vendor\                            # Three.js r160 + GLTFLoader locales (0 CDN externos)
     └── assets\models\                     # Modelos y escenarios exportados en .glb (2.71 MB runtime)
@@ -118,13 +131,13 @@ Para ejecutar la suite integral de control de calidad:
 python blender/scripts/stage10_qa_verifier.py
 ```
 
-Las 10 capturas de los modelos y del recorrido validado están indexadas en `docs/capturas/README.md`.
+Las 13 capturas de los modelos y del recorrido validado están indexadas en `docs/capturas/README.md`. El detalle de las 13 pruebas obligatorias está en `docs/validacion_13_pruebas.md`.
 
 ---
 
 ## 5. Instrucciones de Publicación Web
 
-La carpeta `game/` es **100% estática y autónoma** (incluye Three.js local en `game/vendor/`, modelos `.glb` optimizados y audio Web Audio procedural sin archivos MP3 externos).
+La carpeta `game/` es **100% estática y autónoma** (incluye Three.js local en `game/vendor/`, modelos `.glb` optimizados, audio ambiental procedural y el reproductor del archivo real del mensaje en MP3/WAV/OGG).
 
 - **Netlify / Cloudflare Pages**: arrastrá y soltá la carpeta `game/` directamente en Netlify Drop o configurá `Publish directory: game` (sin comando de build).
 - **Vercel**: el repo incluye `vercel.json` en la raíz, que sirve `game/` como sitio raíz mediante rewrites. Solo con importar el repositorio en Vercel (sin build command) alcanza; también funciona `npx vercel game --prod` o `Root Directory: game` con `Framework Preset: Other`.
